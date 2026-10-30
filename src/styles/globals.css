@@ -1,0 +1,92 @@
+@import "tailwindcss";
+@plugin "daisyui";
+
+/* Modo oscuro del Figma: es el tema por defecto */
+@plugin "daisyui/theme" {
+  name: "speek-dark";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+
+  --color-base-100: #060608;
+  --color-base-200: #101014;
+  --color-base-300: #1e1e25;
+  --color-base-content: #f5f5f7;
+  --color-primary: #e8001c;
+  --color-primary-content: #ffffff;
+  --color-secondary: #d4ff1e;
+  --color-secondary-content: #0a0a0b;
+  --color-accent: #ff5a00;
+  --color-accent-content: #0a0a0b;
+  --color-neutral: #17171c;
+  --color-neutral-content: #f5f5f7;
+  --color-info: #4d94ff;
+  --color-info-content: #0a0a0b;
+  --color-success: #1ee07a;
+  --color-success-content: #0a0a0b;
+  --color-warning: #ffc21a;
+  --color-warning-content: #0a0a0b;
+  --color-error: #ff2d78;
+  --color-error-content: #0a0a0b;
+
+  --radius-selector: 2px;
+  --radius-field: 6px;
+  --radius-box: 10px;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* Modo claro del Figma */
+@plugin "daisyui/theme" {
+  name: "speek-light";
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: #ffffff;
+  --color-base-200: #f3f3f5;
+  --color-base-300: #e2e2e7;
+  --color-base-content: #0a0a0b;
+  --color-primary: #e4002b;
+  --color-primary-content: #ffffff;
+  --color-secondary: #c8f500;
+  --color-secondary-content: #0a0a0b;
+  --color-accent: #ff5a00;
+  --color-accent-content: #0a0a0b;
+  --color-neutral: #0a0a0b;
+  --color-neutral-content: #f5f5f7;
+  --color-info: #1655f0;
+  --color-info-content: #ffffff;
+  --color-success: #00c866;
+  --color-success-content: #0a0a0b;
+  --color-warning: #ffb800;
+  --color-warning-content: #0a0a0b;
+  --color-error: #e5005c;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 2px;
+  --radius-field: 6px;
+  --radius-box: 10px;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* Conecta las fuentes de layout.tsx con Tailwind */
+@theme inline {
+  --font-sans: var(--font-archivo);
+  --font-display: var(--font-chakra-petch);
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+}
