@@ -1,10 +1,4 @@
-// Autor de una publicación: solo trae los datos públicos
-export type PublicUser = {
-  id: string;
-  name: string;
-  username: string;
-  picture: string | null;
-};
+import type { PublicUser } from "@/shared/types/user";
 
 // Usuario con sesión iniciada
 export type AuthUser = PublicUser & {

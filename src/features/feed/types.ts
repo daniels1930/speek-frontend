@@ -1,4 +1,4 @@
-import type { PublicUser } from "./user";
+import type { PublicUser } from "@/shared/types/user";
 
 export type PostMedia = {
   id: string;
