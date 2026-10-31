@@ -10,21 +10,21 @@ const POSTS_PER_PAGE = 10;
 export function useFeed() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | null>(null);
-  const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Primera página, al abrir el feed
   useEffect(() => {
-    // Evita guardar una respuesta vieja si la página cambia antes de que llegue
+    // Evita guardar la respuesta si el usuario ya salió de la pantalla
     let isCurrent = true;
 
     postService
-      .getFeed(page, POSTS_PER_PAGE)
+      .getFeed(1, POSTS_PER_PAGE)
       .then((response) => {
         if (!isCurrent) return;
         setPosts(response.data);
         setMeta(response.meta);
-        setError(null);
       })
       .catch((err: Error) => {
         if (isCurrent) setError(err.message);
@@ -36,14 +36,28 @@ export function useFeed() {
     return () => {
       isCurrent = false;
     };
-  }, [page]);
+  }, []);
 
-  function goToPage(nextPage: number) {
-    // Si la página no cambia, el efecto no corre y la carga nunca terminaría
-    if (nextPage === page) return;
-    setIsLoading(true);
-    setPage(nextPage);
+  async function loadMore() {
+    if (!meta?.has_next_page || isLoadingMore) return;
+
+    setIsLoadingMore(true);
+    setError(null);
+    try {
+      // meta solo cambia si la página llega bien: al reintentar se pide la misma
+      const response = await postService.getFeed(meta.page + 1, POSTS_PER_PAGE);
+      // Si alguien publicó mientras tanto, una publicación puede repetirse entre páginas
+      setPosts((current) => [
+        ...current,
+        ...response.data.filter((post) => !current.some((item) => item.id === post.id)),
+      ]);
+      setMeta(response.meta);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      setIsLoadingMore(false);
+    }
   }
 
-  return { posts, meta, page, isLoading, error, goToPage };
+  return { posts, meta, isLoading, isLoadingMore, error, loadMore };
 }
