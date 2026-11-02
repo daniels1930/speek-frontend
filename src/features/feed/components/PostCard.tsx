@@ -4,6 +4,7 @@ import Avatar from "@/components/avatar";
 import { Card } from "@/components/Card";
 import ListItem from "@/components/ListItem";
 import type { Post } from "../types";
+import PostPhoto from "./PostPhoto";
 
 interface PostCardProps {
   post: Post;
@@ -40,9 +41,7 @@ export default function PostCard({ post, onOpen, footer }: PostCardProps) {
           <p className="px-4 py-4 text-sm leading-relaxed">{post.description}</p>
         )}
 
-        {photo && (
-          <img src={photo.media_url} alt="" className="h-44 w-full object-cover" />
-        )}
+        {photo && <PostPhoto src={photo.media_url} />}
       </div>
 
       <div className="flex items-center justify-between px-4 py-3 text-sm">

@@ -7,12 +7,15 @@ type LikeButtonProps = {
   postId: string;
   liked: boolean;
   count: number;
+  /** Avisa el resultado del backend para actualizar la publicación */
+  onChange?: (liked: boolean, count: number) => void;
 };
 
 export default function LikeButton({
   postId,
   liked,
   count,
+  onChange,
 }: LikeButtonProps) {
   const [isLiked, setIsLiked] = useState(liked);
   const [likeCount, setLikeCount] = useState(count);
@@ -34,6 +37,7 @@ export default function LikeButton({
       const response = await postActionsService.toggleLike(postId);
       setIsLiked(response.liked);
       setLikeCount(response.count);
+      onChange?.(response.liked, response.count);
     } catch (requestError) {
       setIsLiked(previousState.liked);
       setLikeCount(previousState.count);

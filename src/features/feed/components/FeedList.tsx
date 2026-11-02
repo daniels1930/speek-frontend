@@ -32,13 +32,13 @@ export function FeedList({
   onOpenBuild,
   renderFooter,
 }: FeedListProps) {
-  // Builds se muestran de a 3 por fila (más anchas); posts y vehículos se muestran de a 4
+  // Builds y posts se muestran de a 3 por fila (en el Figma miden 360 px); vehículos de a 4
   const gridClasses =
-    type === "builds"
-      ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-      : "grid gap-4 sm:grid-cols-2 lg:grid-cols-4";
+    type === "vehicles"
+      ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
 
-  const skeletonCount = type === "builds" ? 3 : 4;
+  const skeletonCount = type === "vehicles" ? 4 : 3;
 
   if (loading) {
     return (
@@ -106,7 +106,7 @@ export function FeedList({
     );
   }
 
-  // Por defecto: lista de Posts (4 columnas)
+  // Por defecto: lista de Posts (3 columnas)
   if (posts.length === 0) {
     return (
       <p className="py-16 text-center text-sm opacity-60">
@@ -115,8 +115,9 @@ export function FeedList({
     );
   }
 
+  // items-start: cada tarjeta mide lo que su contenido, las que no tienen foto no se estiran
   return (
-    <div className={gridClasses}>
+    <div className={`${gridClasses} items-start`}>
       {posts.map((post) => (
         <PostCard
           key={post.id}

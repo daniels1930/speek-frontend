@@ -59,5 +59,14 @@ export function useFeed() {
     }
   }
 
-  return { posts, meta, isLoading, isLoadingMore, error, loadMore };
+  // Mantiene el like igual en la tarjeta y en el detalle
+  function updatePostLike(postId: string, liked: boolean, count: number) {
+    setPosts((current) =>
+      current.map((post) =>
+        post.id === postId ? { ...post, liked_by_me: liked, likes_count: count } : post,
+      ),
+    );
+  }
+
+  return { posts, meta, isLoading, isLoadingMore, error, loadMore, updatePostLike };
 }
