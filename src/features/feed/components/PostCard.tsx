@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Heart, MessageCircle } from "lucide-react";
 import Avatar from "@/components/avatar";
 import { Card } from "@/components/Card";
-import  ListItem from "@/components/listItem";
+import ListItem from "@/components/ListItem";
 import type { Post } from "../types";
 
 interface PostCardProps {
