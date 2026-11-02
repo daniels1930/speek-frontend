@@ -22,11 +22,11 @@
   --color-neutral-content: #f5f5f7;
   --color-info: #4d94ff;
   --color-info-content: #0a0a0b;
-  --color-success: #1ee07a;
+  --color-success: #6bcc94;
   --color-success-content: #0a0a0b;
-  --color-warning: #ffc21a;
+  --color-warning: #f2bd61;
   --color-warning-content: #0a0a0b;
-  --color-error: #ff2d78;
+  --color-error: #e5484d;
   --color-error-content: #0a0a0b;
 
   --radius-selector: 2px;
@@ -60,11 +60,11 @@
   --color-neutral-content: #f5f5f7;
   --color-info: #1655f0;
   --color-info-content: #ffffff;
-  --color-success: #00c866;
+  --color-success: #299961;
   --color-success-content: #0a0a0b;
-  --color-warning: #ffb800;
+  --color-warning: #c78c1f;
   --color-warning-content: #0a0a0b;
-  --color-error: #e5005c;
+  --color-error: #cc2b33;
   --color-error-content: #ffffff;
 
   --radius-selector: 2px;
