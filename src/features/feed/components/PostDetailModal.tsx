@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Modal } from "@/components";
 import type { Post } from "../types";
 import LikeButton from "./LikeButton";
+import PostPhoto from "./PostPhoto";
 import {
   postActionsService,
   type PostDetail,
@@ -14,12 +14,14 @@ type PostDetailModalProps = {
   post: Post | null;
   isOpen: boolean;
   onClose: () => void;
+  onLikeChange?: (postId: string, liked: boolean, count: number) => void;
 };
 
 export default function PostDetailModal({
   post,
   isOpen,
   onClose,
+  onLikeChange,
 }: PostDetailModalProps) {
   const postId = post?.id;
   const [detailResult, setDetailResult] = useState<{
@@ -108,16 +110,9 @@ export default function PostDetailModal({
                     className="max-h-96 w-full rounded-box object-cover"
                   />
                 ) : (
-                  <Image
-                    key={media.id}
-                    src={media.media_url}
-                    alt=""
-                    width={1200}
-                    height={800}
-                    unoptimized
-                    loading="lazy"
-                    className="max-h-96 w-full rounded-box object-cover"
-                  />
+                  <div key={media.id} className="overflow-hidden rounded-box">
+                    <PostPhoto src={media.media_url} />
+                  </div>
                 ),
               )}
             </div>
@@ -130,10 +125,13 @@ export default function PostDetailModal({
           )}
 
           <footer className="flex gap-4 border-t border-base-300 pt-3 text-sm">
+            {/* key: si el like cambió en la tarjeta, vuelve a tomar el valor actual */}
             <LikeButton
+              key={`${post.id}-${post.liked_by_me}-${post.likes_count}`}
               postId={post.id}
               liked={post.liked_by_me}
               count={post.likes_count}
+              onChange={(liked, count) => onLikeChange?.(post.id, liked, count)}
             />
             <span>{post.comments_count} comments</span>
           </footer>

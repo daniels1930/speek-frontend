@@ -13,7 +13,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthGuard>
       <Navbar links={links} userMenu={<SessionMenu />} />
-      <main className="mx-auto w-full max-w-4xl p-6">{children}</main>
+      <main className="mx-auto w-full max-w-7xl p-6">{children}</main>
     </AuthGuard>
   );
 }
