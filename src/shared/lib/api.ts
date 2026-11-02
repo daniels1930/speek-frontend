@@ -14,8 +14,9 @@ function getHeaders(): HeadersInit {
 // Si el backend responde con error, lanza su mensaje; si no, devuelve el JSON tipado
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
-    // Si el token venció o no es válido (401), borra la sesión y redirige al login
-    if (res.status === 401) {
+    // Si el token venció o no es válido (401), borra la sesión y redirige al login.
+    // Sin sesión no se redirige: en el login, un 401 es una contraseña incorrecta y debe verse el error
+    if (res.status === 401 && session.isAuthenticated()) {
       session.removeToken();
       if (typeof window !== "undefined") {
         window.location.replace("/login");
