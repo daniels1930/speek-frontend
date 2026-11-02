@@ -63,7 +63,7 @@ export function FeedList({
     if (builds.length === 0) {
       return (
         <p className="py-16 text-center text-sm opacity-60">
-          Aún no hay builds populares.
+          No popular builds yet.
         </p>
       );
     }
@@ -87,7 +87,7 @@ export function FeedList({
     if (vehicles.length === 0) {
       return (
         <p className="py-16 text-center text-sm opacity-60">
-          Aún no hay vehículos destacados.
+          No featured vehicles yet.
         </p>
       );
     }
@@ -110,7 +110,7 @@ export function FeedList({
   if (posts.length === 0) {
     return (
       <p className="py-16 text-center text-sm opacity-60">
-        Aún no hay publicaciones.
+        No posts yet.
       </p>
     );
   }
