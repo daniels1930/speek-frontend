@@ -1,8 +1,13 @@
 import { Navbar, type NavLink } from "@/components";
 import { AuthGuard, SessionMenu } from "@/features/auth";
 
-// Only Feed for now: the other routes don't exist yet
-const links: NavLink[] = [{ label: "Feed", href: "/feed", active: true }];
+// Las rutas que todavía no existen muestran la página 404
+const links: NavLink[] = [
+  { label: "My Garage", href: "/garage" },
+  { label: "Discover", href: "/discover" },
+  { label: "Community", href: "/feed", active: true },
+  { label: "Shop", href: "/shop" },
+];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
