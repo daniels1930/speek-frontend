@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { MessageCircle } from "lucide-react";
+import { Heart, MessageCircle } from "lucide-react";
 import Avatar from "@/components/avatar";
 import { Card } from "@/components/Card";
 import  ListItem from "@/components/listItem";
@@ -28,7 +28,7 @@ export default function PostCard({ post, onOpen, footer }: PostCardProps) {
         onClick={() => onOpen?.(post)}
         className={onOpen ? "cursor-pointer" : ""}
       >
-        
+
       <ListItem
         className="px-4 pt-4"
         leading={<Avatar name={post.user.name} />}
@@ -47,7 +47,11 @@ export default function PostCard({ post, onOpen, footer }: PostCardProps) {
 
       <div className="flex items-center justify-between px-4 py-3 text-sm">
         <div className="flex items-center gap-4">
-          {footer}
+          {footer ?? (
+            <span className="flex items-center gap-1.5">
+              <Heart className="size-4" /> {post.likes_count}
+            </span>
+          )}
           <span className="flex items-center gap-1.5">
             <MessageCircle className="size-4" /> {post.comments_count}
           </span>
