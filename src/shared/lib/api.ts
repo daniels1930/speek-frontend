@@ -14,6 +14,14 @@ function getHeaders(): HeadersInit {
 // Si el backend responde con error, lanza su mensaje; si no, devuelve el JSON tipado
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
+    // Si el token venció o no es válido (401), borra la sesión y redirige al login
+    if (res.status === 401) {
+      session.removeToken();
+      if (typeof window !== "undefined") {
+        window.location.replace("/login");
+      }
+    }
+
     const data = await res.json().catch(() => ({}));
     // Las validaciones del backend devuelven una lista de mensajes
     const message = Array.isArray(data.message) ? data.message[0] : data.message;
