@@ -1,0 +1,83 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { Button, InputPassword, InputText } from "@/components";
+import { session } from "@/shared/lib/session";
+import { authService } from "../services/auth.service";
+
+type FieldErrors = { login?: string; password?: string };
+
+export default function LoginForm() {
+  const router = useRouter();
+  const [login, setLogin] = useState("");
+  const [password, setPassword] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isLoading) return;
+
+    // Check empty fields before calling the backend
+    const errors: FieldErrors = {};
+    if (!login.trim()) errors.login = "Enter your username or email.";
+    if (!password) errors.password = "Enter your password.";
+    setFieldErrors(errors);
+    setFormError(null);
+    if (errors.login || errors.password) return;
+
+    setIsLoading(true);
+    try {
+      const { access_token } = await authService.login({ login: login.trim(), password });
+      session.setToken(access_token);
+      // replace: going back should not return to the login page
+      router.replace("/feed");
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setIsLoading(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+      {/* Mobile already shows the page title, so this heading is desktop only */}
+      <div className="hidden flex-col gap-1 lg:flex">
+        <h2 className="text-2xl font-semibold uppercase">Log in</h2>
+        <p className="text-sm text-base-content/70">Use your username or email and your password.</p>
+      </div>
+
+      <InputText
+        label="Username or email"
+        name="login"
+        autoComplete="username"
+        placeholder="juanp or juan@speek.app"
+        value={login}
+        onChange={(event) => setLogin(event.target.value)}
+        error={fieldErrors.login}
+      />
+
+      {/* Backend errors (like wrong credentials) show under the password, as in Figma */}
+      <InputPassword
+        name="password"
+        placeholder="Your password"
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+        error={fieldErrors.password ?? formError ?? undefined}
+      />
+
+      <Button type="submit" size="lg" fullWidth isLoading={isLoading}>
+        Log in
+      </Button>
+
+      <p className="text-center text-sm text-base-content/70">
+        New to Speek?{" "}
+        <Link href="/register" className="font-medium text-base-content hover:underline">
+          Create account
+        </Link>
+      </p>
+    </form>
+  );
+}
