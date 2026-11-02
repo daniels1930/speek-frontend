@@ -109,8 +109,8 @@ export default function PreviewPage() {
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-12 p-8">
       <section className="flex flex-col gap-4">
-        <h2 className="text-2xl font-bold">Featured (VehicleCard)</h2>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <h2 className="text-2xl font-bold">Featured (VehicleCard - 4 columnas)</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {MOCK_VEHICLES.map((vehicle) => (
             <VehicleCard
               key={vehicle.id}
@@ -123,8 +123,8 @@ export default function PreviewPage() {
       </section>
 
       <section className="flex flex-col gap-4">
-        <h2 className="text-2xl font-bold">Popular Builds (BuildCard)</h2>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <h2 className="text-2xl font-bold">Popular Builds (BuildCard - 3 columnas)</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {MOCK_BUILDS.map((build, index) => (
             <BuildCard
               key={build.id}

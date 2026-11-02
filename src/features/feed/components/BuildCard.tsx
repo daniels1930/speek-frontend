@@ -45,7 +45,7 @@ export default function BuildCard({ build, rank, onOpen }: BuildCardProps) {
     rank !== undefined ? `#${String(rank).padStart(2, "0")}` : null;
 
   return (
-    <Card className="flex flex-col">
+    <Card className="flex w-full flex-col">
       <div
         onClick={() => onOpen?.(build)}
         className={`flex flex-1 flex-col ${onOpen ? "cursor-pointer" : ""}`}

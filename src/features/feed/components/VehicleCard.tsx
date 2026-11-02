@@ -46,7 +46,7 @@ export default function VehicleCard({
   const likesOrSaves = vehicle.likes_count ?? vehicle.saves_count ?? 0;
 
   return (
-    <Card className="flex flex-col">
+    <Card className="flex w-full flex-col">
       <div
         onClick={() => onOpen?.(vehicle)}
         className={`flex flex-1 flex-col ${onOpen ? "cursor-pointer" : ""}`}
