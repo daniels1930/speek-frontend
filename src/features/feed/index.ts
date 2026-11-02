@@ -5,6 +5,7 @@ export type { Post, PostCar, PostGroup, PostMedia } from "./types";
 export { default as LikeButton } from "./components/LikeButton";
 export { default as PostDetailModal } from "./components/PostDetailModal";
 export { postActionsService } from "./services/post-actions.service";
+export { FeedList } from "./components/FeedList";
 export type {
   PostDetail,
   ToggleLikeResponse,

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Modal } from "@/components";
 import type { Post } from "../types";
+import LikeButton from "./LikeButton";
 import {
   postActionsService,
   type PostDetail,
@@ -129,7 +130,11 @@ export default function PostDetailModal({
           )}
 
           <footer className="flex gap-4 border-t border-base-300 pt-3 text-sm">
-            <span>{post.likes_count} likes</span>
+            <LikeButton
+              postId={post.id}
+              liked={post.liked_by_me}
+              count={post.likes_count}
+            />
             <span>{post.comments_count} comments</span>
           </footer>
         </article>
