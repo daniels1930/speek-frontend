@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 
-type ListItemProps = {
+interface ListItemProps {
   title: ReactNode;
   subtitle?: ReactNode;
   leading?: ReactNode;
   trailing?: ReactNode;
   className?: string;
-};
+}
 
-export function ListItem({
+export default function ListItem({
   title,
   subtitle,
   leading,

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Post } from "../types";
-import { PostCard } from "./PostCard";
+import  PostCard  from "./PostCard";
 
 type FeedListProps = {
   posts: Post[];
