@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Modal } from "@/components";
 import type { Post } from "../types";
@@ -7,17 +8,6 @@ import {
   postActionsService,
   type PostDetail,
 } from "../services/post-actions.service";
-
-import Image from "next/image";<Image
-  key={media.id}
-  src={media.media_url}
-  alt=""
-  width={1200}
-  height={800}
-  unoptimized
-  loading="lazy"
-  className="max-h-96 w-full rounded-box object-cover"
-/>
 
 type PostDetailModalProps = {
   post: Post | null;
@@ -68,16 +58,21 @@ export default function PostDetailModal({
   }, [isOpen, postId]);
 
   const detail =
-    detailResult?.id === postId ? detailResult.detail : null;
-  const error = errorResult?.id === postId ? errorResult.message : "";
+    detailResult && detailResult.id === postId ? detailResult.detail : null;
+  const error =
+    errorResult && errorResult.id === postId ? errorResult.message : "";
   const isLoading = isOpen && Boolean(post) && !detail && !error;
   const content = detail ?? post;
 
   return (
-    <Modal isOpen={isOpen && Boolean(post)} onClose={onClose} title="Post detail">
+    <Modal
+      isOpen={isOpen && Boolean(post)}
+      onClose={onClose}
+      title="Post detail"
+    >
       {isLoading && (
         <p className="py-8 text-center" aria-live="polite">
-          Loading post…
+          Loading post...
         </p>
       )}
 
@@ -102,25 +97,34 @@ export default function PostDetailModal({
 
           {content.media.length > 0 && (
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {content.media.map((media) => (
-                <Image
-  key={media.id}
-  src={media.media_url}
-  alt=""
-  width={1200}
-  height={800}
-  unoptimized
-  loading="lazy"
-  className="max-h-96 w-full rounded-box object-cover"
-/>
-              ))}
+              {content.media.map((media) =>
+                media.media_type === "video" ? (
+                  <video
+                    key={media.id}
+                    src={media.media_url}
+                    controls
+                    preload="metadata"
+                    className="max-h-96 w-full rounded-box object-cover"
+                  />
+                ) : (
+                  <Image
+                    key={media.id}
+                    src={media.media_url}
+                    alt=""
+                    width={1200}
+                    height={800}
+                    unoptimized
+                    loading="lazy"
+                    className="max-h-96 w-full rounded-box object-cover"
+                  />
+                ),
+              )}
             </div>
           )}
 
           {content.car && (
             <p className="text-sm text-base-content/70">
-              {content.car.name ??
-                `${content.car.brand} ${content.car.model}`}
+              {content.car.name ?? `${content.car.brand} ${content.car.model}`}
             </p>
           )}
 
