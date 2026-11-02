@@ -4,13 +4,13 @@ import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { AlertIcon } from "./icons";
 
 export interface InputTextProps extends InputHTMLAttributes<HTMLInputElement> {
-  /** Texto que va encima del campo */
+  /** Text shown above the field */
   label: string;
-  /** Mensaje de error. Si existe, el campo se pone rojo */
+  /** Error message. When set, the field turns red */
   error?: string;
-  /** Ícono a la izquierda, como el candado de la contraseña */
+  /** Icon on the left, like the password lock */
   icon?: ReactNode;
-  /** Contenido a la derecha, como el botón para mostrar la contraseña */
+  /** Content on the right, like the show-password button */
   endContent?: ReactNode;
 }
 
@@ -25,7 +25,7 @@ export default function InputText({
   className = "",
   ...props
 }: InputTextProps) {
-  // Si no llega un id, se crea uno para unir la etiqueta y el mensaje con el campo
+  // Fallback id so the label and error message point to the input
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const errorId = `${inputId}-error`;
@@ -36,7 +36,7 @@ export default function InputText({
         {label}
       </label>
 
-      {/* Medidas del Figma: 52 de alto, fondo base-200 y borde base-300; con error, borde rojo de 2 */}
+      {/* Figma: 52 px tall, base-200 fill, base-300 border; 2 px red border on error */}
       <div
         className={`input h-13 w-full gap-3 rounded-field bg-base-200 px-4 text-base shadow-none focus-within:outline-none ${
           error ? "border-2 border-error" : "border-base-300 focus-within:border-primary"

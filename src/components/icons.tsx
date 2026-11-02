@@ -1,6 +1,6 @@
 import type { SVGProps } from "react";
 
-// Íconos de línea del Figma (estilo Lucide), en SVG para no sumar otra dependencia
+// Figma line icons (Lucide style), inlined to avoid another dependency
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
 
 function Icon({ size = 20, children, ...props }: IconProps) {

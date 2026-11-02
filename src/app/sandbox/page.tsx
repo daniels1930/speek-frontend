@@ -41,7 +41,7 @@ export default function SandboxPage() {
       </section>
 
       <section className="flex max-w-sm flex-col gap-4">
-        <h2 className="text-xl font-semibold">InputText e InputPassword</h2>
+        <h2 className="text-xl font-semibold">InputText and InputPassword</h2>
         <InputText label="Username or email" placeholder="juanp or juan@speek.app" />
         <InputText label="Username or email" defaultValue="juanp" error="This field is required." />
         <InputText label="Username or email" placeholder="juanp" disabled />

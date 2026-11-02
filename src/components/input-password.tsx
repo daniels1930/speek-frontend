@@ -4,7 +4,7 @@ import { useState } from "react";
 import { EyeIcon, EyeOffIcon, LockIcon } from "./icons";
 import InputText, { type InputTextProps } from "./input-text";
 
-// Igual que InputText, pero el tipo lo decide el botón del ojo. La etiqueta es "Password" si no llega otra
+// Same as InputText, but the eye button picks the type. Label defaults to "Password"
 type InputPasswordProps = Omit<InputTextProps, "type" | "icon" | "endContent" | "label"> & {
   label?: string;
 };
