@@ -60,7 +60,7 @@ export function Footer() {
 
   return (
     <footer className="glow border-t border-base-300 bg-base-200 px-4 py-10 lg:px-14">
-      <div className="mx-auto grid max-w-392 grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,320px)_repeat(4,minmax(0,1fr))] lg:gap-8">
+      <div className="mx-auto grid max-w-392 grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[minmax(0,320px)_repeat(4,minmax(0,1fr))] lg:gap-8">
         {/* On mobile the brand block takes the full row and the link columns go two by two */}
         <div className="col-span-2 flex flex-col gap-4 lg:col-span-1">
           <Link href="/feed" aria-label="Speek home" className="w-fit">
@@ -83,8 +83,13 @@ export function Footer() {
           </form>
         </div>
 
-        {COLUMNS.map((column) => (
-          <nav key={column.title} aria-label={column.title} className="flex flex-col gap-3">
+        {COLUMNS.map((column, index) => (
+          // On mobile the right column (Community, Company) moves a bit right so both halves look even
+          <nav
+            key={column.title}
+            aria-label={column.title}
+            className={`flex flex-col gap-3 ${index % 2 === 1 ? "pl-8 lg:pl-0" : ""}`}
+          >
             <p className="text-xs font-semibold tracking-[0.14em] text-base-content/70 uppercase">{column.title}</p>
             {column.links.map((link) => (
               <Link
