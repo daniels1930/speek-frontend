@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { UserMenu } from "@/components";
 import { session } from "@/shared/lib/session";
@@ -9,7 +8,6 @@ import { authService } from "../services/auth.service";
 
 // Connects UserMenu to the session: loads the user and handles logout
 export default function SessionMenu() {
-  const router = useRouter();
   const [user, setUser] = useState<PublicUser | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -29,15 +27,15 @@ export default function SessionMenu() {
 
   async function handleLogout() {
     setIsLoggingOut(true);
-    try {
-      await authService.logout();
-    } catch {
-      // Log out locally even if the backend fails
-    } finally {
-      session.removeToken();
-      // replace: the back button should not reopen the feed
-      router.replace("/login");
-    }
+    // Wait for the backend at most 3 s; log out locally even if it fails or is slow
+    await Promise.race([
+      authService.logout().catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, 3000)),
+    ]);
+    session.removeToken();
+    // Full reload instead of router.replace: it never hangs and clears the previous user's data.
+    // replace: the back button should not reopen the feed
+    window.location.replace("/login");
   }
 
   if (!user) return null;
