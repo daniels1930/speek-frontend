@@ -104,6 +104,11 @@ export function Footer() {
           </nav>
         ))}
       </div>
+
+      {/* Legal line at the very bottom, as most footers have */}
+      <p className="mx-auto mt-10 max-w-392 border-t border-base-300 pt-6 text-xs text-base-content/60">
+        © 2026 Speek. All rights reserved.
+      </p>
     </footer>
   );
 }
