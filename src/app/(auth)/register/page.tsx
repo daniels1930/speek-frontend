@@ -8,12 +8,10 @@ export default function RegisterPage() {
     // fixed: the background covers the whole screen, ignoring the auth layout padding
     <div className="fixed inset-0 overflow-y-auto bg-base-100">
       <RegisterVideo />
-      {/* Dark wine-red vignette around the edges hides the blue lights */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(74_14_26/0.15)_0%,rgb(58_8_20/0.55)_65%,rgb(30_4_10/0.8)_100%)]" />
-      <div className="absolute inset-0 bg-[#4a0e1a]/20 mix-blend-color" />
-      {/* Darker on the left and bottom so the title and form stay readable */}
-      <div className="absolute inset-0 bg-linear-to-r from-base-100/85 via-base-100/30 to-transparent" />
-      <div className="absolute inset-0 bg-linear-to-b from-base-100/50 via-transparent to-base-100/90" />
+      {/* Soft wine-red glow only in the bottom-left corner, near the title */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_0%_100%,rgb(74_14_26/0.55)_0%,rgb(74_14_26/0.2)_35%,transparent_60%)]" />
+      {/* Mobile has no glass card, so the form needs a dark layer to stay readable */}
+      <div className="absolute inset-0 bg-base-100/65 lg:hidden" />
 
       <div className="relative mx-auto flex min-h-full w-full max-w-7xl flex-col gap-10 px-5 py-10 lg:flex-row lg:items-center lg:justify-between lg:px-14">
         <section className="flex flex-col items-center gap-5 text-center lg:items-start lg:self-stretch lg:text-left">
