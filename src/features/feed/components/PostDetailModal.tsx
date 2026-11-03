@@ -313,7 +313,7 @@ export default function PostDetailModal({
             )}
 
             <ul className="space-y-4">
-              {comments.map((comment) => (
+              {comments.flatMap((comment) => [comment, ...(comment.replies ?? [])]).map((comment) => (
                 <li key={comment.id} className="flex items-start gap-3">
                   <Avatar
                     name={comment.user.name}

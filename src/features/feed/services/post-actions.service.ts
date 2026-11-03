@@ -20,6 +20,7 @@ export type PostComment = {
   parent_comment_id: string | null;
   content: string;
   user: PublicUser;
+  replies?: PostComment[];
 };
 
 export const postActionsService = {
