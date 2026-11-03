@@ -14,7 +14,16 @@ import { FeedSidebar } from "@/features/groups";
 
 export default function FeedPage() {
   const router = useRouter();
-  const { posts, meta, isLoading, isLoadingMore, error, loadMore, updatePostLike } = useFeed();
+  const {
+    posts,
+    meta,
+    isLoading,
+    isLoadingMore,
+    error,
+    loadMore,
+    updatePostLike,
+    updatePostCommentCount,
+  } = useFeed();
   // Se guarda el id para que el detalle siempre lea la publicación actualizada
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
   const selectedPost = posts.find((post) => post.id === selectedPostId) ?? null;
@@ -84,6 +93,7 @@ export default function FeedPage() {
         isOpen={selectedPost !== null}
         onClose={() => setSelectedPostId(null)}
         onLikeChange={updatePostLike}
+        onCommentCountChange={updatePostCommentCount}
       />
     </div>
   );
