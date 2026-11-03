@@ -60,7 +60,7 @@ Queda en `http://localhost:3001`. Usa el puerto `3001` porque el backend ya usa 
 
 | Qué | Enlace |
 |---|---|
-| Frontend (Vercel) | Pendiente |
+| Frontend (Vercel) | https://frontend-speek-262.vercel.app |
 | Backend (Railway) | https://backend-speek-262-production.up.railway.app |
 | Swagger | https://backend-speek-262-production.up.railway.app/docs |
 | Figma | https://www.figma.com/design/osb6wRrCrfrmdcGBJdHQ6W/Speek |
