@@ -1,5 +1,6 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
-import { Heart, MessageCircle } from "lucide-react";
+import { Bike, Bookmark, Car, Heart, MessageCircle, Share2 } from "lucide-react";
 import Avatar from "@/components/avatar";
 import { Card } from "@/components/Card";
 import ListItem from "@/components/ListItem";
@@ -21,7 +22,11 @@ function timeAgo(isoDate: string) {
 }
 
 export default function PostCard({ post, onOpen, footer }: PostCardProps) {
-  const photo = post.media.find((m) => m.media_type === "photo");
+  const photos = post.media.filter((m) => m.media_type === "photo").slice(0, 4);
+  const { car, group, user } = post;
+  const vehicleType = car?.type ?? "carro";
+  const VehicleIcon = vehicleType === "moto" ? Bike : Car;
+  const meta = [timeAgo(post.created_at), group?.name].filter(Boolean).join(" · ");
 
   return (
     <Card>
@@ -29,35 +34,79 @@ export default function PostCard({ post, onOpen, footer }: PostCardProps) {
         onClick={() => onOpen?.(post)}
         className={onOpen ? "cursor-pointer" : ""}
       >
-
-      <ListItem
-        className="px-4 pt-4"
-        leading={<Avatar name={post.user.name} />}
-        title={post.user.name}
-        subtitle={`@${post.user.username} · ${timeAgo(post.created_at)}`}
-      />
+        <ListItem
+          className="p-5"
+          leading={<Avatar name={user.name} src={user.picture} />}
+          title={
+            <>
+              {user.name}{" "}
+              <span className="text-xs font-medium tracking-[0.12px] text-base-content/70">
+                @{user.username}
+              </span>
+            </>
+          }
+          subtitle={meta}
+        />
 
         {post.description && (
-          <p className="px-4 py-4 text-sm leading-relaxed">{post.description}</p>
+          <p className="px-5 pb-5 text-base leading-6">{post.description}</p>
         )}
 
-        {photo && <PostPhoto src={photo.media_url} />}
+        {photos.length > 0 && (
+          <div className={`grid gap-1 ${photos.length > 1 ? "grid-cols-2" : ""}`}>
+            {photos.map((photo, index) => (
+              <div
+                key={photo.id}
+                className={photos.length % 2 === 1 && index === 0 && photos.length > 1 ? "col-span-2" : ""}
+              >
+                <PostPhoto
+                  src={photo.media_url}
+                  vehicleType={vehicleType}
+                  className={photos.length > 1 ? "aspect-4/3" : "aspect-video"}
+                />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {car && (
+          <div className="flex items-center gap-2 border-b border-base-300 px-5 py-3">
+            <span className="flex h-6 items-center gap-1 rounded-selector bg-base-content/18 px-2 text-xs leading-4 font-semibold tracking-[0.96px] uppercase">
+              <VehicleIcon className="size-4" aria-hidden="true" />
+              {vehicleType === "moto" ? "Motorcycle" : "Car"}
+            </span>
+            <p className="min-w-0 flex-1 truncate text-sm font-semibold">
+              {car.brand} {car.model}
+            </p>
+            {car.user_id === user.id && (
+              <span className="flex h-6 items-center rounded-selector border border-base-300 bg-neutral px-2 text-xs leading-4 font-semibold tracking-[0.96px] text-neutral-content uppercase">
+                Owner
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
-      <div className="flex items-center justify-between px-4 py-3 text-sm">
-        <div className="flex items-center gap-4">
+      <div className="flex items-center gap-1 p-3 text-sm">
+        <div className="flex h-9 items-center px-2">
           {footer ?? (
-            <span className="flex items-center gap-1.5">
-              <Heart className="size-4" /> {post.likes_count}
+            <span className="flex items-center gap-1">
+              <Heart className="size-5" /> {post.likes_count}
             </span>
           )}
-          <span className="flex items-center gap-1.5">
-            <MessageCircle className="size-4" /> {post.comments_count}
-          </span>
         </div>
-        {post.group && (
-          <span className="text-xs opacity-60">{post.group.name}</span>
-        )}
+        <span className="flex h-9 items-center gap-1 px-2 text-base-content/70">
+          <MessageCircle className="size-5" aria-hidden="true" /> {post.comments_count}
+        </span>
+        <div className="flex-1" />
+        {/* Guardar y compartir todavía no existen: llevan a la página 404 */}
+        <Link href="/saved" aria-label="Save post" className="flex size-9 items-center justify-center rounded-sm hover:bg-base-content/10">
+          <Bookmark className="size-5" aria-hidden="true" />
+        </Link>
+        <Link href="/share" className="flex h-9 items-center gap-2 rounded-sm px-3 font-semibold tracking-[0.14px] hover:bg-base-content/10">
+          <Share2 className="size-5" aria-hidden="true" />
+          Share
+        </Link>
       </div>
     </Card>
   );

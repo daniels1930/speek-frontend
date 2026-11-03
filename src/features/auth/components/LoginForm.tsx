@@ -68,6 +68,11 @@ export default function LoginForm() {
         error={fieldErrors.password ?? formError ?? undefined}
       />
 
+      {/* Recuperar contraseña todavía no tiene página: lleva a la 404 */}
+      <Link href="/forgot-password" className="-mt-2 self-end text-sm font-medium text-base-content/70 hover:text-base-content hover:underline">
+        Forgot your password?
+      </Link>
+
       <Button type="submit" size="lg" fullWidth isLoading={isLoading}>
         Log in
       </Button>

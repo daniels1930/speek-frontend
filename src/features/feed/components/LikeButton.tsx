@@ -64,7 +64,7 @@ export default function LikeButton({
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
-          className={`size-5 ${isLiked ? "text-primary" : "text-base-content"}`}
+          className={`size-5 ${isLiked ? "text-accent" : "text-base-content"}`}
           fill={isLiked ? "currentColor" : "none"}
           stroke="currentColor"
           strokeWidth="1.8"

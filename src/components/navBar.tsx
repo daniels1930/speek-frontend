@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Bell, Search, ShoppingCart } from "lucide-react";
+import { Bell, ShoppingCart } from "lucide-react";
 
 export type NavLink = {
   label: string;
@@ -17,7 +17,7 @@ type NavbarProps = {
 
 export function Navbar({ links, userMenu, hasNotifications = false }: NavbarProps) {
   return (
-    <header className="sticky top-0 z-50 flex h-18 items-center gap-1 border-b border-base-300 bg-base-200 px-4 sm:gap-4 lg:px-12">
+    <header className="sticky top-0 z-50 flex h-18 items-center gap-1 border-b border-base-300 bg-base-200 px-4 sm:gap-4 lg:px-8">
       <Link href="/feed" aria-label="Speek home" className="shrink-0">
         <Image src="/images/speek-logo.svg" alt="" width={156} height={22} priority className="h-auto w-28 sm:w-39" />
       </Link>
@@ -40,20 +40,6 @@ export function Navbar({ links, userMenu, hasNotifications = false }: NavbarProp
       </nav>
 
       <div className="flex-1" />
-
-      {/* La búsqueda todavía no existe: al enviar lleva a /search */}
-      <form action="/search" role="search" className="hidden lg:block">
-        <label className="flex h-11 w-70 items-center gap-3 rounded-field border border-base-300 bg-base-200 px-4 focus-within:outline-2 focus-within:outline-primary">
-          <Search className="size-5 shrink-0 text-base-content/70" strokeWidth={1.75} aria-hidden="true" />
-          <input
-            type="search"
-            name="q"
-            placeholder="Search parts, builds…"
-            aria-label="Search parts and builds"
-            className="w-full min-w-0 bg-transparent text-base outline-none placeholder:text-base-content/70"
-          />
-        </label>
-      </form>
 
       <Link href="/notifications" aria-label="Notifications" className="btn btn-ghost btn-square relative size-11 lg:size-13">
         <Bell className="size-5" strokeWidth={1.75} />
