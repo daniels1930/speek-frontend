@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { Button, InputPassword, InputText } from "@/components";
 import { authService } from "@/features/auth/services/auth.service";
 import { session } from "@/shared/lib/session";
 
@@ -32,7 +33,6 @@ export default function RegisterForm() {
   const [termsError, setTermsError] = useState("");
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
 
   function updateField(field: keyof RegisterValues, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -106,172 +106,93 @@ export default function RegisterForm() {
   }
 
   return (
-    <main className="grid min-h-[calc(100vh-2rem)] w-full grid-cols-1 overflow-hidden rounded-box bg-base-100 text-base-content lg:grid-cols-[minmax(0,1fr)_480px]">
-      <section className="hidden flex-col justify-between bg-gradient-to-br from-neutral via-base-200 to-base-100 p-10 lg:flex">
-        <p className="font-display text-2xl font-bold italic tracking-widest">
-          SPEEK
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+      {/* Mobile already shows the page title, so this heading is desktop only */}
+      <div className="hidden flex-col gap-1 lg:flex">
+        <h2 className="text-2xl font-semibold uppercase">Create your account</h2>
+        <p className="text-sm text-base-content/70">It takes a minute. You can add a photo now or later.</p>
+      </div>
+
+      {formError && (
+        <p role="alert" className="alert alert-error text-sm">
+          {formError}
         </p>
-        <div>
-          <p className="mb-4 text-sm uppercase tracking-[0.3em] text-primary">
-            Sign up
-          </p>
-          <h1 className="font-display text-7xl font-bold leading-none xl:text-8xl">
-            JOIN
-            <br />
-            SPEEK.
-          </h1>
-          <p className="mt-6 max-w-lg text-base-content/70">
-            Create your profile, add your car or motorbike and follow people
-            who ride like you.
-          </p>
-        </div>
-        <p className="text-xs text-base-content/60">
-          © 2026 Speek · Terms · Privacy
-        </p>
-      </section>
+      )}
 
-      <section className="flex items-center justify-center p-5 sm:p-8">
-        <form
-          onSubmit={handleSubmit}
-          noValidate
-          className="w-full max-w-md space-y-4"
-        >
-          <div>
-            <h2 className="font-display text-3xl font-semibold">
-              Create your account
-            </h2>
-            <p className="mt-2 text-sm text-base-content/70">
-              It takes a minute. You can add a photo now or later.
-            </p>
-          </div>
+      <InputText
+        label="Full name"
+        name="name"
+        autoComplete="name"
+        placeholder="Juan Pérez"
+        maxLength={80}
+        value={values.name}
+        onChange={(event) => updateField("name", event.target.value)}
+        error={errors.name}
+      />
 
-          {formError && (
-            <p role="alert" className="alert alert-error text-sm">
-              {formError}
-            </p>
-          )}
+      <InputText
+        label="Username"
+        name="username"
+        autoComplete="username"
+        placeholder="juanp"
+        maxLength={30}
+        value={values.username}
+        onChange={(event) => updateField("username", event.target.value)}
+        error={errors.username}
+      />
 
-          <label className="form-control w-full">
-            <span className="label-text mb-2">Full name</span>
-            <input
-              className={`input input-bordered w-full ${errors.name ? "input-error" : ""}`}
-              type="text"
-              autoComplete="name"
-              maxLength={80}
-              value={values.name}
-              aria-invalid={Boolean(errors.name)}
-              onChange={(event) => updateField("name", event.target.value)}
-            />
-            {errors.name && (
-              <span className="mt-1 text-sm text-error">{errors.name}</span>
-            )}
-          </label>
+      <InputText
+        label="Email"
+        name="email"
+        type="email"
+        autoComplete="email"
+        placeholder="juan@speek.app"
+        value={values.email}
+        onChange={(event) => updateField("email", event.target.value)}
+        error={errors.email}
+      />
 
-          <label className="form-control w-full">
-            <span className="label-text mb-2">Username</span>
-            <input
-              className={`input input-bordered w-full ${errors.username ? "input-error" : ""}`}
-              type="text"
-              autoComplete="username"
-              maxLength={30}
-              value={values.username}
-              aria-invalid={Boolean(errors.username)}
-              onChange={(event) => updateField("username", event.target.value)}
-            />
-            {errors.username && (
-              <span className="mt-1 text-sm text-error">
-                {errors.username}
-              </span>
-            )}
-          </label>
+      <div className="flex flex-col gap-2">
+        <InputPassword
+          name="password"
+          autoComplete="new-password"
+          placeholder="Create a password"
+          maxLength={72}
+          value={values.password}
+          onChange={(event) => updateField("password", event.target.value)}
+          error={errors.password}
+        />
+        {/* The hint hides while the error explains the same rule */}
+        {!errors.password && <p className="text-xs text-base-content/60">Use 8 to 72 characters.</p>}
+      </div>
 
-          <label className="form-control w-full">
-            <span className="label-text mb-2">Email</span>
-            <input
-              className={`input input-bordered w-full ${errors.email ? "input-error" : ""}`}
-              type="email"
-              autoComplete="email"
-              value={values.email}
-              aria-invalid={Boolean(errors.email)}
-              onChange={(event) => updateField("email", event.target.value)}
-            />
-            {errors.email && (
-              <span className="mt-1 text-sm text-error">{errors.email}</span>
-            )}
-          </label>
+      <div>
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            className="checkbox checkbox-sm mt-0.5"
+            type="checkbox"
+            checked={termsAccepted}
+            aria-invalid={Boolean(termsError)}
+            onChange={(event) => {
+              setTermsAccepted(event.target.checked);
+              setTermsError("");
+            }}
+          />
+          <span>I accept the terms and privacy policy.</span>
+        </label>
+        {termsError && <p className="mt-1 text-sm text-error">{termsError}</p>}
+      </div>
 
-          <label className="form-control w-full">
-            <span className="label-text mb-2">Password</span>
-            <span className="join w-full">
-              <input
-                className={`input input-bordered join-item w-full ${errors.password ? "input-error" : ""}`}
-                type={showPassword ? "text" : "password"}
-                autoComplete="new-password"
-                minLength={8}
-                maxLength={72}
-                value={values.password}
-                aria-invalid={Boolean(errors.password)}
-                onChange={(event) =>
-                  updateField("password", event.target.value)
-                }
-              />
-              <button
-                type="button"
-                className="btn btn-outline join-item"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                onClick={() => setShowPassword((current) => !current)}
-              >
-                {showPassword ? "Hide" : "Show"}
-              </button>
-            </span>
-            <span className="mt-1 text-xs text-base-content/60">
-              Use 8 to 72 characters.
-            </span>
-            {errors.password && (
-              <span className="mt-1 text-sm text-error">
-                {errors.password}
-              </span>
-            )}
-          </label>
+      <Button type="submit" size="lg" fullWidth isLoading={isSubmitting}>
+        Create account
+      </Button>
 
-          <div>
-            <label className="flex items-start gap-2 text-sm">
-              <input
-                className="checkbox checkbox-sm mt-0.5"
-                type="checkbox"
-                checked={termsAccepted}
-                aria-invalid={Boolean(termsError)}
-                onChange={(event) => {
-                  setTermsAccepted(event.target.checked);
-                  setTermsError("");
-                }}
-              />
-              <span>I accept the terms and privacy policy.</span>
-            </label>
-            {termsError && (
-              <p className="mt-1 text-sm text-error">{termsError}</p>
-            )}
-          </div>
-
-          <button
-            className="btn btn-primary w-full"
-            type="submit"
-            disabled={isSubmitting}
-          >
-            {isSubmitting && (
-              <span className="loading loading-spinner loading-sm" />
-            )}
-            Create account
-          </button>
-
-          <p className="text-center text-sm text-base-content/70">
-            Already have an account?{" "}
-            <a className="link" href="/login">
-              Log in
-            </a>
-          </p>
-        </form>
-      </section>
-    </main>
+      <p className="text-center text-sm text-base-content/70">
+        Already have an account?{" "}
+        <a className="font-medium text-base-content hover:underline" href="/login">
+          Log in
+        </a>
+      </p>
+    </form>
   );
 }
