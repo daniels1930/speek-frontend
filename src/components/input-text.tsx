@@ -12,6 +12,8 @@ export interface InputTextProps extends InputHTMLAttributes<HTMLInputElement> {
   icon?: ReactNode;
   /** Content on the right, like the show-password button */
   endContent?: ReactNode;
+  /** Shorter field (40 px) for forms that must fit on one screen */
+  compact?: boolean;
 }
 
 export default function InputText({
@@ -19,6 +21,7 @@ export default function InputText({
   error,
   icon,
   endContent,
+  compact = false,
   id,
   type = "text",
   disabled,
@@ -31,14 +34,14 @@ export default function InputText({
   const errorId = `${inputId}-error`;
 
   return (
-    <div className={`flex w-full flex-col gap-2 ${className}`}>
+    <div className={`flex w-full flex-col ${compact ? "gap-1.5" : "gap-2"} ${className}`}>
       <label htmlFor={inputId} className="text-sm text-base-content/80">
         {label}
       </label>
 
-      {/* Figma: 52 px tall, base-200 fill, base-300 border; 2 px red border on error */}
+      {/* Figma: 52 px tall (40 px compact), base-200 fill, base-300 border; 2 px red border on error */}
       <div
-        className={`input h-13 w-full gap-3 rounded-field bg-base-200 px-4 text-base shadow-none focus-within:outline-none ${
+        className={`input w-full gap-3 rounded-field bg-base-200 px-4 ${compact ? "h-10 text-sm" : "h-13 text-base"} shadow-none focus-within:outline-none ${
           error ? "border-2 border-error" : "border-base-300 focus-within:border-primary"
         } ${disabled ? "bg-base-300 text-base-content/40" : "text-base-content"}`}
       >
