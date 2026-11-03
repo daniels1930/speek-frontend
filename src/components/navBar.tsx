@@ -27,6 +27,7 @@ export function Navbar({ links, userMenu, hasNotifications = false }: NavbarProp
           <Link
             key={link.label}
             href={link.href}
+            prefetch={false}
             aria-current={link.active ? "page" : undefined}
             className={`flex h-9 items-center rounded-sm px-3 text-sm font-semibold tracking-[0.14px] transition ${
               link.active
@@ -41,12 +42,12 @@ export function Navbar({ links, userMenu, hasNotifications = false }: NavbarProp
 
       <div className="flex-1" />
 
-      <Link href="/notifications" aria-label="Notifications" className="btn btn-ghost btn-square relative size-11 lg:size-13">
+      <Link href="/notifications" prefetch={false} aria-label="Notifications" className="btn btn-ghost btn-square relative size-11 lg:size-13">
         <Bell className="size-5" strokeWidth={1.75} />
         {hasNotifications && <span className="absolute top-3.5 right-3 size-2 rounded-full bg-accent" />}
       </Link>
 
-      <Link href="/cart" aria-label="Cart" className="btn btn-ghost btn-square size-11 lg:size-13">
+      <Link href="/cart" prefetch={false} aria-label="Cart" className="btn btn-ghost btn-square size-11 lg:size-13">
         <ShoppingCart className="size-5" strokeWidth={1.75} />
       </Link>
 

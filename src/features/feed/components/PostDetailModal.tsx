@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Avatar, Button, InputText, Modal } from "@/components";
 import type { Post } from "../types";
 import LikeButton from "./LikeButton";
-import PostPhoto from "./PostPhoto";
+import PhotoCarousel from "./PhotoCarousel";
 import {
   postActionsService,
   type PostComment,
@@ -128,6 +128,8 @@ export default function PostDetailModal({
     errorResult && errorResult.id === postId ? errorResult.message : "";
   const isLoading = isOpen && Boolean(post) && !detail && !error;
   const content = detail ?? post;
+  const detailPhotos =
+    content?.media.filter((media) => media.media_type === "photo") ?? [];
   const comments =
     commentsResult && commentsResult.id === postId
       ? commentsResult.comments
@@ -216,25 +218,23 @@ export default function PostDetailModal({
             <p className="whitespace-pre-wrap">{content.description}</p>
           )}
 
-          {content.media.length > 0 && (
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {content.media.map((media) =>
-                media.media_type === "video" ? (
-                  <video
-                    key={media.id}
-                    src={media.media_url}
-                    controls
-                    preload="metadata"
-                    className="max-h-96 w-full rounded-box object-cover"
-                  />
-                ) : (
-                  <div key={media.id} className="overflow-hidden rounded-box">
-                    <PostPhoto src={media.media_url} />
-                  </div>
-                ),
-              )}
+          {detailPhotos.length > 0 && (
+            <div className="overflow-hidden rounded-box">
+              <PhotoCarousel photos={detailPhotos} />
             </div>
           )}
+
+          {content.media
+            .filter((media) => media.media_type === "video")
+            .map((media) => (
+              <video
+                key={media.id}
+                src={media.media_url}
+                controls
+                preload="metadata"
+                className="max-h-96 w-full rounded-box object-cover"
+              />
+            ))}
 
           {content.car && (
             <p className="text-sm text-base-content/70">
@@ -251,7 +251,7 @@ export default function PostDetailModal({
               count={post.likes_count}
               onChange={(liked, count) => onLikeChange?.(post.id, liked, count)}
             />
-            <span>{post.comments_count} comments</span>
+            <span>{post.comments_count} {post.comments_count === 1 ? "comment" : "comments"}</span>
           </footer>
 
           <section className="space-y-4 border-t border-base-300 pt-4">
@@ -277,7 +277,6 @@ export default function PostDetailModal({
               />
               <Button
                 type="submit"
-                size="sm"
                 isLoading={isSubmittingComment}
                 disabled={!commentContent.trim() || isSubmittingComment}
               >

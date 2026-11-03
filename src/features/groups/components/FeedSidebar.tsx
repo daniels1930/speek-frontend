@@ -30,7 +30,7 @@ export function FeedSidebar() {
             <p className="text-sm text-base-content/70">Posts you want to revisit</p>
           </div>
           {/* Publicaciones guardadas y grupos todavía no tienen página: llevan a la 404 */}
-          <Link href="/saved" className={`${SMALL_BUTTON} hover:bg-base-content/10`}>
+          <Link href="/saved" prefetch={false} className={`${SMALL_BUTTON} hover:bg-base-content/10`}>
             Open
           </Link>
         </div>
@@ -50,7 +50,7 @@ export function FeedSidebar() {
                   {getInitials(group.name)}
                 </span>
                 <h3 className="min-w-0 flex-1 font-sans text-sm leading-5 font-semibold">{group.name}</h3>
-                <Link href="/groups" className={`${SMALL_BUTTON} border border-base-300 bg-base-content/4 hover:bg-base-content/10`}>
+                <Link href="/groups" prefetch={false} className={`${SMALL_BUTTON} border border-base-300 bg-base-content/4 hover:bg-base-content/10`}>
                   Join
                 </Link>
               </div>
