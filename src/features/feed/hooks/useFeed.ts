@@ -68,5 +68,22 @@ export function useFeed() {
     );
   }
 
-  return { posts, meta, isLoading, isLoadingMore, error, loadMore, updatePostLike };
+  function updatePostCommentCount(postId: string, count: number) {
+    setPosts((current) =>
+      current.map((post) =>
+        post.id === postId ? { ...post, comments_count: count } : post,
+      ),
+    );
+  }
+
+  return {
+    posts,
+    meta,
+    isLoading,
+    isLoadingMore,
+    error,
+    loadMore,
+    updatePostLike,
+    updatePostCommentCount,
+  };
 }

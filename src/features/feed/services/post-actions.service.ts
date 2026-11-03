@@ -1,4 +1,5 @@
 import { api } from "@/shared/lib/api";
+import type { PublicUser } from "@/shared/types/user";
 import type { Post } from "../types";
 
 export type PostDetail = Omit<
@@ -11,9 +12,32 @@ export type ToggleLikeResponse = {
   count: number;
 };
 
+export type PostComment = {
+  id: string;
+  created_at: string;
+  post_id: string;
+  user_id: string;
+  parent_comment_id: string | null;
+  content: string;
+  user: PublicUser;
+};
+
 export const postActionsService = {
   getPost(postId: string): Promise<PostDetail> {
     return api.get<PostDetail>(`/post/${encodeURIComponent(postId)}`);
+  },
+
+  getComments(postId: string): Promise<PostComment[]> {
+    return api.get<PostComment[]>(
+      `/comments/post/${encodeURIComponent(postId)}`,
+    );
+  },
+
+  createComment(postId: string, content: string): Promise<PostComment> {
+    return api.post<PostComment>("/comments", {
+      post_id: postId,
+      content,
+    });
   },
 
   toggleLike(postId: string): Promise<ToggleLikeResponse> {
