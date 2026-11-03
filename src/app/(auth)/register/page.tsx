@@ -18,8 +18,8 @@ export default function RegisterPage() {
         className="absolute inset-0 size-full object-cover saturate-50"
       />
       {/* Dark wine-red vignette around the edges hides the blue lights */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(74_14_26/0.35)_0%,rgb(58_8_20/0.8)_65%,rgb(30_4_10/0.95)_100%)]" />
-      <div className="absolute inset-0 bg-[#4a0e1a]/30 mix-blend-color" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(74_14_26/0.15)_0%,rgb(58_8_20/0.55)_65%,rgb(30_4_10/0.8)_100%)]" />
+      <div className="absolute inset-0 bg-[#4a0e1a]/20 mix-blend-color" />
       {/* Darker on the left and bottom so the title and form stay readable */}
       <div className="absolute inset-0 bg-linear-to-r from-base-100/85 via-base-100/30 to-transparent" />
       <div className="absolute inset-0 bg-linear-to-b from-base-100/50 via-transparent to-base-100/90" />
