@@ -55,3 +55,43 @@ Queda en `http://localhost:3001`. Usa el puerto `3001` porque el backend ya usa 
 | `npm run build` | Compila el proyecto para producción |
 | `npm run start` | Corre la versión compilada |
 | `npm run lint` | Revisa el código con ESLint |
+
+## 4. Enlaces
+
+| Qué | Enlace |
+|---|---|
+| Frontend (Vercel) | Pendiente |
+| Backend (Railway) | https://backend-speek-262-production.up.railway.app |
+| Swagger | https://backend-speek-262-production.up.railway.app/docs |
+| Figma | https://www.figma.com/design/osb6wRrCrfrmdcGBJdHQ6W/Speek |
+
+## 5. Arquitectura
+
+### Autenticación
+
+- **Login:** el formulario manda el usuario o correo y la contraseña a `POST /auth/login`, y el backend devuelve un `access_token`.
+- **Registro:** el formulario manda el nombre, el usuario, el correo y la contraseña a `POST /auth/register`, y también devuelve un `access_token`.
+- **Dónde se guarda el token:** en `localStorage`, con la clave `speek_token`, usando `src/shared/lib/session.ts`.
+- **Cómo se envía:** `src/shared/lib/api.ts` lo agrega en cada petición con el encabezado `Authorization: Bearer <token>`.
+- **Logout:** llama a `POST /auth/logout`, borra el token de `localStorage` y manda al usuario a `/login`.
+
+### Autorización
+
+- **AuthGuard** (`src/features/auth/components/AuthGuard.tsx`) envuelve las rutas privadas (hoy, el feed).
+- **Sin sesión:** si no hay token, redirige a `/login`.
+- **Cuando el backend responde 401:** `api.ts` borra el token y redirige a `/login`. Solo lo hace si había sesión; en el login, un 401 es contraseña incorrecta y se muestra el error.
+
+### Estado
+
+- **localStorage:** solo guarda el token (`speek_token`).
+- **useFeed** (`src/features/feed/hooks/useFeed.ts`): maneja las publicaciones cargadas, la paginación, si está cargando, el error, cargar más (de 10 en 10) y mantener igual el like y el número de comentarios entre la tarjeta y el detalle.
+
+### Estructura
+
+| Carpeta | Para qué sirve |
+|---|---|
+| `app` | Las rutas y páginas de Next.js. `(auth)` es login y registro; `(app)` son las privadas. |
+| `components` | Componentes reutilizables de interfaz (Button, InputText, Navbar…). |
+| `features` | El código de cada funcionalidad: `auth`, `feed` y `groups`. |
+| `shared` | Lo que usan varias partes: `api.ts`, `session.ts` y los tipos. |
+| `styles` | Los estilos globales (`globals.css`). |
