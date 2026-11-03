@@ -24,7 +24,7 @@ export default function RegisterPage() {
               <span className="size-2 rounded-full bg-primary" />
               Sign up
             </p>
-            <h1 className="bg-linear-to-b from-white/85 via-white/35 to-[#ffccd6]/45 bg-clip-text text-[32px] leading-[0.92] font-bold tracking-[-0.01em] text-transparent uppercase italic [-webkit-text-stroke:1px_var(--color-base-content)] lg:text-[96px]">
+            <h1 className="bg-linear-to-b from-white/85 via-white/35 to-[#ffccd6]/45 bg-clip-text text-[32px] leading-[0.92] font-bold tracking-[-0.01em] text-transparent uppercase italic [-webkit-text-stroke:1px_var(--color-base-content)] lg:text-[76px]">
               Join <br className="hidden lg:block" />
               Speek.
             </h1>

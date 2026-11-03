@@ -42,15 +42,14 @@ export default function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
       {/* Mobile already shows the page title, so this heading is desktop only */}
       <div className="hidden flex-col gap-1 lg:flex">
-        <h2 className="text-xl font-semibold uppercase">Log in</h2>
+        <h2 className="text-2xl font-semibold uppercase">Log in</h2>
         <p className="text-sm text-base-content/70">Use your username or email and your password.</p>
       </div>
 
       <InputText
-        compact
         label="Username or email"
         name="login"
         autoComplete="username"
@@ -62,7 +61,6 @@ export default function LoginForm() {
 
       {/* Backend errors (like wrong credentials) show under the password, as in Figma */}
       <InputPassword
-        compact
         name="password"
         placeholder="Your password"
         value={password}
@@ -75,7 +73,7 @@ export default function LoginForm() {
         Forgot your password?
       </Link>
 
-      <Button type="submit" fullWidth isLoading={isLoading}>
+      <Button type="submit" size="lg" fullWidth isLoading={isLoading}>
         Log in
       </Button>
 
