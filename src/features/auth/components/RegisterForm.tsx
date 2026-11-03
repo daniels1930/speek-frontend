@@ -106,10 +106,10 @@ export default function RegisterForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
       {/* Mobile already shows the page title, so this heading is desktop only */}
       <div className="hidden flex-col gap-1 lg:flex">
-        <h2 className="text-xl font-semibold uppercase">Create your account</h2>
+        <h2 className="text-2xl font-semibold uppercase">Create your account</h2>
         <p className="text-sm text-base-content/70">It takes a minute. You can add a photo now or later.</p>
       </div>
 
@@ -120,7 +120,6 @@ export default function RegisterForm() {
       )}
 
       <InputText
-        compact
         label="Full name"
         name="name"
         autoComplete="name"
@@ -132,7 +131,6 @@ export default function RegisterForm() {
       />
 
       <InputText
-        compact
         label="Username"
         name="username"
         autoComplete="username"
@@ -144,7 +142,6 @@ export default function RegisterForm() {
       />
 
       <InputText
-        compact
         label="Email"
         name="email"
         type="email"
@@ -157,7 +154,6 @@ export default function RegisterForm() {
 
       <div className="flex flex-col gap-2">
         <InputPassword
-          compact
           name="password"
           autoComplete="new-password"
           placeholder="Create a password"
@@ -187,7 +183,7 @@ export default function RegisterForm() {
         {termsError && <p className="mt-1 text-sm text-error">{termsError}</p>}
       </div>
 
-      <Button type="submit" fullWidth isLoading={isSubmitting}>
+      <Button type="submit" size="lg" fullWidth isLoading={isSubmitting}>
         Create account
       </Button>
 

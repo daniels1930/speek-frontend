@@ -19,7 +19,7 @@ export default function LoginPage() {
               <span className="size-2 rounded-full bg-primary" />
               Log in
             </p>
-            <h1 className="bg-linear-to-b from-white/85 via-white/35 to-[#ffccd6]/45 bg-clip-text text-[40px] leading-[0.92] font-bold tracking-[-0.01em] text-transparent uppercase italic [-webkit-text-stroke:1px_var(--color-base-content)] lg:text-[150px]">
+            <h1 className="bg-linear-to-b from-white/85 via-white/35 to-[#ffccd6]/45 bg-clip-text text-[40px] leading-[0.92] font-bold tracking-[-0.01em] text-transparent uppercase italic [-webkit-text-stroke:1px_var(--color-base-content)] lg:text-[95px]">
               Welcome <br className="hidden lg:block" />
               back.
             </h1>
