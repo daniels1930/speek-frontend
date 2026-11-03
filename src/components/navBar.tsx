@@ -17,7 +17,7 @@ type NavbarProps = {
 
 export function Navbar({ links, userMenu, hasNotifications = false }: NavbarProps) {
   return (
-    <header className="sticky top-0 z-50 flex h-18 items-center gap-1 border-b border-base-300 bg-base-200 px-4 sm:gap-4 lg:px-8">
+    <header className="glow sticky top-0 z-50 flex h-18 items-center gap-1 border-b border-base-300 bg-base-200 px-4 sm:gap-4 lg:px-8">
       <Link href="/feed" aria-label="Speek home" className="shrink-0">
         <Image src="/images/speek-logo.svg" alt="" width={156} height={22} priority className="h-auto w-28 sm:w-39" />
       </Link>

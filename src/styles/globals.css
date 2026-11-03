@@ -89,4 +89,82 @@
   h3 {
     font-family: var(--font-display);
   }
+
+  /* Resplandor rojo y naranja del fondo, como el Figma */
+  body {
+    background-image:
+      radial-gradient(1000px 800px at 0 -10%, color-mix(in oklab, var(--color-primary) 13%, transparent), transparent 70%),
+      radial-gradient(700px 600px at 100% -10%, color-mix(in oklab, var(--color-accent) 5%, transparent), transparent 70%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+  }
+
+  /* Resplandor rojo en la esquina de tarjetas y barra, como el Figma */
+  .glow {
+    background-image: radial-gradient(circle at 92% -8%, color-mix(in oklab, var(--color-primary) 8%, transparent), transparent 55%);
+  }
+}
+
+/* Brillo que sigue al cursor. La posición la pone components/cursor-glow.tsx */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .glow,
+  .btn,
+  .input {
+    position: relative;
+  }
+
+  /* El sticky de la barra debe conservarse */
+  header.glow {
+    position: sticky;
+  }
+
+  .glow::before,
+  .glow::after,
+  .btn::before,
+  .btn::after,
+  .input::before,
+  .input::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  /* Luz suave en la superficie */
+  .glow::before,
+  .btn::before,
+  .input::before {
+    background: radial-gradient(
+      320px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+      rgb(255 255 255 / 0.07),
+      transparent 70%
+    );
+  }
+
+  /* Luz más fuerte, solo sobre el borde */
+  .glow::after,
+  .btn::after,
+  .input::after {
+    padding: 1px;
+    background: radial-gradient(
+      200px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+      rgb(255 255 255 / 0.6),
+      transparent 70%
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+
+  .glow:hover::before,
+  .glow:hover::after,
+  .btn:hover::before,
+  .btn:hover::after,
+  .input:hover::before,
+  .input:hover::after {
+    opacity: 1;
+  }
 }

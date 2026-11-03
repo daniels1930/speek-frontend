@@ -21,12 +21,6 @@ export default function FeedPage() {
 
   return (
     <div className="flex flex-col gap-10">
-      {/* Resplandor rojo y naranja del fondo, como el Figma */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-225 overflow-hidden">
-        <div className="absolute -top-95 -left-93 h-200 w-250 rounded-full bg-primary opacity-13 blur-[140px]" />
-        <div className="absolute -top-90 right-0 h-150 w-175 rounded-full bg-accent opacity-5 blur-[140px]" />
-      </div>
-
       <header className="flex flex-col gap-6">
         <span className="h-1 w-14 rounded-full bg-primary" />
         <div className="flex flex-wrap items-end justify-between gap-4">

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Archivo, Chakra_Petch } from "next/font/google";
+import CursorGlow from "@/components/cursor-glow";
 import "@/styles/globals.css";
 
 const archivo = Archivo({
@@ -22,7 +23,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${archivo.variable} ${chakraPetch.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <CursorGlow />
+        {children}
+      </body>
     </html>
   );
 }

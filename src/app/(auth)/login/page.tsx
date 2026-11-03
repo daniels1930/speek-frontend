@@ -30,7 +30,7 @@ export default function LoginPage() {
         </section>
 
         {/* Glass card on desktop (translucent fill, light border, blur); on mobile the form sits on the photo */}
-        <div className="w-full shrink-0 lg:max-w-[420px] lg:rounded-box lg:border lg:border-white/20 lg:bg-base-200/22 lg:bg-linear-to-b lg:from-white/10 lg:via-white/3 lg:to-white/6 lg:p-8 lg:shadow-[0_24px_60px_rgb(0_0_0/0.45)] lg:backdrop-blur-[28px]">
+        <div className="glow w-full shrink-0 lg:max-w-[420px] lg:rounded-box lg:border lg:border-white/20 lg:bg-base-200/22 lg:bg-linear-to-b lg:from-white/10 lg:via-white/3 lg:to-white/6 lg:p-8 lg:shadow-[0_24px_60px_rgb(0_0_0/0.45)] lg:backdrop-blur-[28px]">
           <LoginForm />
         </div>
       </div>
