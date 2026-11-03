@@ -1,16 +1,28 @@
 import Image from "next/image";
 import RegisterForm from "@/features/auth/components/RegisterForm";
 
-// Same structure as the login page: photo background, big title on the left, glass card on the right
+// Same structure as the login page: video background, big title on the left, glass card on the right
 export default function RegisterPage() {
   return (
     // fixed: the background covers the whole screen, ignoring the auth layout padding
     <div className="fixed inset-0 overflow-y-auto bg-base-100">
-      <Image src="/images/login-bg.jpg" alt="" fill priority className="object-cover" />
-      {/* Figma fade: dark on the left and bottom, with a soft red glow */}
-      <div className="absolute inset-0 bg-linear-to-r from-base-100/90 via-base-100/50 to-base-100/40" />
-      <div className="absolute inset-0 bg-linear-to-b from-base-100/70 via-transparent to-base-100/95" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_10%_100%,--alpha(var(--color-primary)/20%),transparent_45%)]" />
+      {/* Muted + playsInline so it autoplays on phones; the poster shows until it loads */}
+      <video
+        src="/videos/register-bg.mp4"
+        poster="/images/register-poster.jpg"
+        autoPlay
+        muted
+        loop
+        playsInline
+        aria-hidden="true"
+        className="absolute inset-0 size-full object-cover saturate-50"
+      />
+      {/* Dark wine-red vignette around the edges hides the blue lights */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(74_14_26/0.35)_0%,rgb(58_8_20/0.8)_65%,rgb(30_4_10/0.95)_100%)]" />
+      <div className="absolute inset-0 bg-[#4a0e1a]/30 mix-blend-color" />
+      {/* Darker on the left and bottom so the title and form stay readable */}
+      <div className="absolute inset-0 bg-linear-to-r from-base-100/85 via-base-100/30 to-transparent" />
+      <div className="absolute inset-0 bg-linear-to-b from-base-100/50 via-transparent to-base-100/90" />
 
       <div className="relative mx-auto flex min-h-full w-full max-w-7xl flex-col gap-10 px-5 py-10 lg:flex-row lg:items-center lg:justify-between lg:px-14">
         <section className="flex flex-col items-center gap-5 text-center lg:items-start lg:self-stretch lg:text-left">
