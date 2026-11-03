@@ -9,6 +9,8 @@ export type PostMedia = {
 // Solo los datos del vehículo y del grupo que muestra una publicación
 export type PostCar = {
   id: string;
+  user_id: string;
+  type: VehicleType;
   name: string | null;
   brand: string;
   model: string;
