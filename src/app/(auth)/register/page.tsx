@@ -1,22 +1,13 @@
 import Image from "next/image";
 import RegisterForm from "@/features/auth/components/RegisterForm";
+import RegisterVideo from "@/features/auth/components/RegisterVideo";
 
 // Same structure as the login page: video background, big title on the left, glass card on the right
 export default function RegisterPage() {
   return (
     // fixed: the background covers the whole screen, ignoring the auth layout padding
     <div className="fixed inset-0 overflow-y-auto bg-base-100">
-      {/* Muted + playsInline so it autoplays on phones; the poster shows until it loads */}
-      <video
-        src="/videos/register-bg.mp4"
-        poster="/images/register-poster.jpg"
-        autoPlay
-        muted
-        loop
-        playsInline
-        aria-hidden="true"
-        className="absolute inset-0 size-full object-cover saturate-50"
-      />
+      <RegisterVideo />
       {/* Dark wine-red vignette around the edges hides the blue lights */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(74_14_26/0.15)_0%,rgb(58_8_20/0.55)_65%,rgb(30_4_10/0.8)_100%)]" />
       <div className="absolute inset-0 bg-[#4a0e1a]/20 mix-blend-color" />
