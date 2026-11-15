@@ -1,19 +1,22 @@
-import { Footer, Navbar, type NavLink } from "@/components";
+import { Footer, Navbar } from "@/components";
 import { AuthGuard, SessionMenu } from "@/features/auth";
-
-// Las rutas que todavía no existen muestran la página 404
-const links: NavLink[] = [
-  { label: "Discover", href: "/discover" },
-  { label: "Community", href: "/feed", active: true },
-  { label: "Groups", href: "/groups" },
-  { label: "My Garage", href: "/garage" },
-  { label: "Shop", href: "/shop" },
-];
+import { NotificationBell } from "@/features/notifications";
+import { CartButton } from "@/features/shop";
+import { NAV_LINKS } from "@/shared/config/navigation";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthGuard>
-      <Navbar links={links} userMenu={<SessionMenu />} />
+      <Navbar
+        links={NAV_LINKS}
+        actions={
+          <>
+            <NotificationBell />
+            <CartButton />
+          </>
+        }
+        userMenu={<SessionMenu />}
+      />
       <main className="mx-auto w-full max-w-392 px-4 py-10 lg:px-8">{children}</main>
       <Footer />
     </AuthGuard>

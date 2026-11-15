@@ -1,10 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { UserMenu } from "@/components";
+import { Bookmark, Car, Package, Settings, Shield, User } from "lucide-react";
+import { UserMenu, type UserMenuItem } from "@/components";
 import { session } from "@/shared/lib/session";
 import type { PublicUser } from "@/shared/types/user";
 import { authService } from "../services/auth.service";
+
+// Enlaces del menú de usuario. "Admin panel" se muestra solo a admins cuando Sofía agregue el rol al store
+const MENU_ITEMS: UserMenuItem[] = [
+  { label: "My profile", href: "/profile", icon: <User className="size-4" /> },
+  { label: "Dream Garage", href: "/dream-garage", icon: <Car className="size-4" /> },
+  { label: "Saved posts", href: "/saved", icon: <Bookmark className="size-4" /> },
+  { label: "My orders", href: "/orders", icon: <Package className="size-4" /> },
+  { label: "Settings", href: "/settings", icon: <Settings className="size-4" /> },
+  { label: "Admin panel", href: "/admin/users", icon: <Shield className="size-4" /> },
+];
 
 // Connects UserMenu to the session: loads the user and handles logout
 export default function SessionMenu() {
@@ -40,5 +51,5 @@ export default function SessionMenu() {
 
   if (!user) return null;
 
-  return <UserMenu user={user} onLogout={handleLogout} isLoggingOut={isLoggingOut} />;
+  return <UserMenu user={user} onLogout={handleLogout} isLoggingOut={isLoggingOut} items={MENU_ITEMS} />;
 }
