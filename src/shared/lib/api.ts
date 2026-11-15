@@ -2,9 +2,10 @@ import { session } from "./session";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000";
 
-function getHeaders(): HeadersInit {
+// isJson en false para subir archivos: el navegador pone el Content-Type de FormData
+function getHeaders(isJson = true): HeadersInit {
   const token = session.getToken();
-  const headers: HeadersInit = { "Content-Type": "application/json" };
+  const headers: Record<string, string> = isJson ? { "Content-Type": "application/json" } : {};
   if (token) {
     headers["Authorization"] = `Bearer ${token}`;
   }
@@ -28,7 +29,18 @@ async function handleResponse<T>(res: Response): Promise<T> {
     const message = Array.isArray(data.message) ? data.message[0] : data.message;
     throw new Error(message || "Something went wrong. Please try again.");
   }
+  // 204 No Content (por ejemplo, al eliminar): no hay JSON que leer
+  if (res.status === 204) return undefined as T;
   return res.json();
+}
+
+async function send<T>(method: string, endpoint: string, body?: unknown): Promise<T> {
+  const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+    method,
+    headers: getHeaders(),
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  return handleResponse<T>(res);
 }
 
 export const api = {
@@ -40,11 +52,28 @@ export const api = {
   },
 
   // body es opcional porque el logout no envía datos
-  async post<T>(endpoint: string, body?: unknown): Promise<T> {
+  post<T>(endpoint: string, body?: unknown): Promise<T> {
+    return send<T>("POST", endpoint, body);
+  },
+
+  patch<T>(endpoint: string, body?: unknown): Promise<T> {
+    return send<T>("PATCH", endpoint, body);
+  },
+
+  put<T>(endpoint: string, body?: unknown): Promise<T> {
+    return send<T>("PUT", endpoint, body);
+  },
+
+  delete<T = void>(endpoint: string): Promise<T> {
+    return send<T>("DELETE", endpoint);
+  },
+
+  // Subir imágenes: formData.append("file", archivo); api.upload("/ruta", formData)
+  async upload<T>(endpoint: string, formData: FormData, method: "POST" | "PATCH" = "POST"): Promise<T> {
     const res = await fetch(`${API_BASE_URL}${endpoint}`, {
-      method: "POST",
-      headers: getHeaders(),
-      body: body === undefined ? undefined : JSON.stringify(body),
+      method,
+      headers: getHeaders(false),
+      body: formData,
     });
     return handleResponse<T>(res);
   },
