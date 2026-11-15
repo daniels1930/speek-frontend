@@ -18,6 +18,8 @@ Este repositorio contiene el **frontend**, hecho con Next.js. Consume la API del
 
 - **Framework:** Next.js (App Router) + React + TypeScript
 - **Estilos:** Tailwind CSS v4 y daisyUI 5
+- **Estado global:** Zustand
+- **Pruebas E2E:** Playwright
 
 ---
 
@@ -55,6 +57,14 @@ Queda en `http://localhost:3001`. Usa el puerto `3001` porque el backend ya usa 
 | `npm run build` | Compila el proyecto para producción |
 | `npm run start` | Corre la versión compilada |
 | `npm run lint` | Revisa el código con ESLint |
+| `npm run test:e2e` | Corre las pruebas E2E con Playwright (arranca el frontend solo; el backend debe estar corriendo) |
+| `npm run test:e2e:ui` | Abre las pruebas E2E en la interfaz de Playwright para verlas paso a paso |
+
+La primera vez que se corren las pruebas hay que descargar el navegador:
+
+```bash
+npx playwright install chromium
+```
 
 ## 4. Enlaces
 
@@ -84,14 +94,36 @@ Queda en `http://localhost:3001`. Usa el puerto `3001` porque el backend ya usa 
 ### Estado
 
 - **localStorage:** solo guarda el token (`speek_token`).
+- **useToastStore** (`src/shared/store/toast.store.ts`, Zustand): los avisos flotantes de toda la app. Reemplaza `window.alert`; el `Toaster` del layout raíz los muestra y se quitan solos a los 4 segundos.
 - **useFeed** (`src/features/feed/hooks/useFeed.ts`): maneja las publicaciones cargadas, la paginación, si está cargando, el error, cargar más (de 10 en 10) y mantener igual el like y el número de comentarios entre la tarjeta y el detalle.
 
 ### Estructura
 
 | Carpeta | Para qué sirve |
 |---|---|
-| `app` | Las rutas y páginas de Next.js. `(auth)` es login y registro; `(app)` son las privadas. |
-| `components` | Componentes reutilizables de interfaz (Button, InputText, Navbar…). |
-| `features` | El código de cada funcionalidad: `auth`, `feed` y `groups`. |
-| `shared` | Lo que usan varias partes: `api.ts`, `session.ts` y los tipos. |
+| `app` | Solo las rutas de Next.js. `(auth)` es login, registro y recuperar contraseña; `(app)` son las privadas con la barra; `(admin)` es el panel de administración; `(onboarding)` es el onboarding sin barra. |
+| `components` | Componentes reutilizables de interfaz (Button, InputText, Navbar, Alert, EmptyState, LoadingState, ErrorState, ConfirmModal…). |
+| `features` | El código de cada funcionalidad: `auth`, `feed`, `groups`, `profile`, `admin`, `garage`, `build`, `shop`, `notifications` y `settings`. |
+| `shared` | Lo que usan varias partes: `api.ts`, `session.ts`, los stores de Zustand, los enlaces de la barra y los tipos. |
+| `e2e` | Las pruebas de Playwright. |
 | `styles` | Los estilos globales (`globals.css`). |
+
+## 6. Módulos
+
+Cada integrante documenta aquí su parte cuando la termina: qué rutas hizo, qué endpoints del backend usa y cómo se prueba.
+
+### Daniels — Garaje y build
+
+Rutas: `/garage`, `/garage/new`, `/vehicles/[id]`, `/vehicles/[id]/edit`, `/vehicles/[id]/questions`, `/vehicles/[id]/build`, `/dream-garage`. También la configuración de Playwright y el despliegue.
+
+### Paula — Inicio, cuentas, perfiles y administración
+
+Rutas: `/`, `/home`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/onboarding`, `/profile`, `/profile/edit`, `/users/[id]`, `/users/[id]/followers`, `/admin/users`, `/admin/posts`, `/admin/comments`, `/forbidden` y la página 404.
+
+### Diana — Comunidad, Discover y grupos
+
+Rutas: `/feed`, `/posts/new`, `/posts/[id]`, `/saved`, `/discover`, `/search`, `/groups`, `/groups/new`, `/groups/[id]`.
+
+### Sofía — Sesión, tienda, notificaciones y configuración
+
+Rutas: `/shop`, `/shop/[id]`, `/cart`, `/checkout`, `/orders`, `/orders/[id]`, `/notifications`, `/settings`. También el store de sesión con Zustand y el control de rutas por rol.

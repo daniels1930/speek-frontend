@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo, Chakra_Petch } from "next/font/google";
 import CursorGlow from "@/components/cursor-glow";
+import { Toaster } from "@/components/toaster";
 import "@/styles/globals.css";
 
 const archivo = Archivo({
@@ -26,6 +27,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <CursorGlow />
         {children}
+        {/* Avisos flotantes (reemplazan window.alert) */}
+        <Toaster />
       </body>
     </html>
   );
