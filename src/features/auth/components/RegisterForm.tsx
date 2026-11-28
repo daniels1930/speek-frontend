@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button, InputPassword, InputText } from "@/components";
 import { authService } from "@/features/auth/services/auth.service";
-import { session } from "@/shared/lib/session";
+import { selectLogin, useSessionStore } from "@/shared/store/session.store";
 
 type RegisterValues = {
   name: string;
@@ -27,6 +27,7 @@ const usernamePattern = /^[a-zA-Z0-9_.]+$/;
 
 export default function RegisterForm() {
   const router = useRouter();
+  const loginSession = useSessionStore(selectLogin);
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<RegisterErrors>({});
   const [termsAccepted, setTermsAccepted] = useState(false);
@@ -92,7 +93,7 @@ export default function RegisterForm() {
         email: values.email.trim(),
       });
 
-      session.setToken(response.access_token);
+      loginSession(response);
       router.push("/feed");
     } catch (error) {
       setFormError(

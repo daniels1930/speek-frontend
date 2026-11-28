@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button, InputPassword, InputText } from "@/components";
-import { session } from "@/shared/lib/session";
+import { selectLogin, useSessionStore } from "@/shared/store/session.store";
 import { authService } from "../services/auth.service";
 
 type FieldErrors = { login?: string; password?: string };
 
 export default function LoginForm() {
   const router = useRouter();
+  const loginSession = useSessionStore(selectLogin);
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -31,8 +32,8 @@ export default function LoginForm() {
 
     setIsLoading(true);
     try {
-      const { access_token } = await authService.login({ login: login.trim(), password });
-      session.setToken(access_token);
+      const response = await authService.login({ login: login.trim(), password });
+      loginSession(response);
       // replace: going back should not return to the login page
       router.replace("/feed");
     } catch (err) {
