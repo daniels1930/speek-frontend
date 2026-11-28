@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { createJSONStorage, devtools, persist } from "zustand/middleware";
+import { createJSONStorage, devtools, persist, type StateStorage } from "zustand/middleware";
 import {
   USER_ROLES,
   isAdminRole,
@@ -14,6 +14,16 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000";
 const SESSION_STORAGE_KEY = "speek_session";
 const LEGACY_TOKEN_KEY = "speek_token";
 const LOGOUT_TIMEOUT_MS = 3000;
+
+const noopStorage: StateStorage = {
+  getItem: () => null,
+  setItem: () => {},
+  removeItem: () => {},
+};
+
+const safeLocalStorage = createJSONStorage(() =>
+  typeof window !== "undefined" ? window.localStorage : noopStorage,
+);
 
 /**
  * Partial user fields allowed when merging refreshed profile data into the store.
@@ -207,7 +217,7 @@ export const useSessionStore = create<SessionState>()(
       }),
       {
         name: SESSION_STORAGE_KEY,
-        storage: createJSONStorage(() => localStorage),
+        storage: safeLocalStorage,
         partialize: (state): PersistedSession => ({
           user: state.user ? sanitizeUser(state.user) : null,
           token: state.token,
@@ -226,6 +236,7 @@ export const useSessionStore = create<SessionState>()(
           };
         },
         onRehydrateStorage: () => (state) => {
+          if (typeof window === "undefined") return;
           if (state) {
             state.setHasHydrated(true);
           } else {
