@@ -45,6 +45,8 @@ interface VehicleFormProps {
   isSubmitting: boolean;
   onSubmit: (values: VehicleFormValues) => void;
   onCancel: () => void;
+  /** Acción a la izquierda del pie (Edit vehicle: "Delete vehicle") */
+  footerStart?: ReactNode;
 }
 
 const SECTION_TITLE = "font-display text-2xl leading-[30px] font-semibold";
@@ -61,6 +63,7 @@ export default function VehicleForm({
   isSubmitting,
   onSubmit,
   onCancel,
+  footerStart,
 }: VehicleFormProps) {
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<VehicleFormErrors>({});
@@ -369,7 +372,8 @@ export default function VehicleForm({
           />
         </section>
 
-        <footer className="flex justify-end gap-3 border-t border-base-300 px-8 py-5">
+        <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-base-300 px-8 py-5">
+          {footerStart && <div className="mr-auto">{footerStart}</div>}
           <Button
             variant="outline"
             size="sm"
