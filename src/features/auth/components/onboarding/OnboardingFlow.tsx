@@ -64,10 +64,10 @@ export default function OnboardingFlow() {
     }
     // On the question, skipping counts as "Not yet"
     if (step === 2) {
-      if (await saveChoice("none")) router.replace("/feed");
+      if (await saveChoice("none")) router.replace("/home");
       return;
     }
-    router.replace(choice === "none" ? "/feed" : "/garage");
+    router.replace(choice === "none" ? "/home" : "/garage");
   }
 
   let actions = null;

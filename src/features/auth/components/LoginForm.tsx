@@ -36,7 +36,7 @@ export default function LoginForm() {
       loginSession(response);
       // Users who never finished the onboarding go there first; replace: going back should not return to login
       const needsOnboarding = response.user.onboarding?.completed === false;
-      router.replace(needsOnboarding ? "/onboarding" : "/feed");
+      router.replace(needsOnboarding ? "/onboarding" : "/home");
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       setIsLoading(false);

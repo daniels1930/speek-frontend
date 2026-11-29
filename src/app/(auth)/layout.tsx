@@ -12,9 +12,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
   useEffect(() => {
     // Si el usuario ya tiene sesión, lo saca de las páginas de auth:
-    // al onboarding si no lo ha terminado, si no al feed (misma regla que LoginForm y RegisterForm)
+    // al onboarding si no lo ha terminado, si no al home (misma regla que LoginForm y RegisterForm)
     if (hasHydrated && isAuthenticated) {
-      router.replace(needsOnboarding ? "/onboarding" : "/feed");
+      router.replace(needsOnboarding ? "/onboarding" : "/home");
     }
   }, [hasHydrated, isAuthenticated, needsOnboarding, router]);
 
