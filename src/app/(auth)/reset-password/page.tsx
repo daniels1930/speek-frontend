@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components";
+import AuthCardShell from "@/features/auth/components/AuthCardShell";
+import ResetPasswordForm from "@/features/auth/components/ResetPasswordForm";
 
 export const metadata: Metadata = { title: "Reset password | Speek" };
 
-// Ruta reservada: Paula la construye en feature/auth-pages
-export default function ResetPasswordPage() {
-  return <PagePlaceholder title="Reset password" owner="Paula" branch="feature/auth-pages" />;
+// The email link is /reset-password?token=...; the page reads it on the server and passes it to the form
+export default async function ResetPasswordPage({ searchParams }: PageProps<"/reset-password">) {
+  const { token } = await searchParams;
+
+  return (
+    <AuthCardShell>
+      <ResetPasswordForm token={typeof token === "string" && token ? token : null} />
+    </AuthCardShell>
+  );
 }
