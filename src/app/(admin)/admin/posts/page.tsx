@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components";
+import { Suspense } from "react";
+import { LoadingState } from "@/components";
+import PostsModeration from "@/features/admin/components/PostsModeration";
 
-export const metadata: Metadata = { title: "Post moderation | Speek" };
+export const metadata: Metadata = { title: "Moderate posts | Speek" };
 
-// Ruta reservada: Paula la construye en feature/admin-moderation
-export default function PostModerationPage() {
-  return <PagePlaceholder title="Post moderation" owner="Paula" branch="feature/admin-moderation" />;
+// PostsModeration reads ?post=ID with useSearchParams, so it goes inside <Suspense>
+export default function ModeratePostsPage() {
+  return (
+    <Suspense fallback={<LoadingState label="Cargando…" />}>
+      <PostsModeration />
+    </Suspense>
+  );
 }
