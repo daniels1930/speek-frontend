@@ -1,23 +1,29 @@
-const TOKEN_KEY = "speek_token";
+import { useSessionStore } from "@/shared/store/session.store";
 
-// localStorage solo existe en el navegador: por eso cada función revisa window
+/**
+ * Legacy compatibility bridge over useSessionStore.
+ * Kept so in-progress branches importing `@/shared/lib/session` keep working.
+ * For new code, import `useSessionStore` and its selectors from `@/features/auth`
+ * or `@/shared/store/session.store`.
+ */
 export const session = {
   getToken(): string | null {
     if (typeof window === "undefined") return null;
-    return localStorage.getItem(TOKEN_KEY);
+    return useSessionStore.getState().token;
   },
 
   setToken(token: string): void {
     if (typeof window === "undefined") return;
-    localStorage.setItem(TOKEN_KEY, token);
+    useSessionStore.getState().setToken(token);
   },
 
   removeToken(): void {
     if (typeof window === "undefined") return;
-    localStorage.removeItem(TOKEN_KEY);
+    useSessionStore.getState().clearSession();
   },
 
   isAuthenticated(): boolean {
-    return Boolean(this.getToken());
+    if (typeof window === "undefined") return false;
+    return useSessionStore.getState().isAuthenticated;
   },
 };
