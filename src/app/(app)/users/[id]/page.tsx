@@ -1,9 +1,33 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components";
+import { Suspense } from "react";
+import { LoadingState } from "@/components";
+import { profileService } from "@/features/profile/services/profile.service";
+import UserProfile from "@/features/profile/components/UserProfile";
 
-export const metadata: Metadata = { title: "User profile | Speek" };
+// Page metadata with the rider's name (the profile endpoint is public, so the server can read it)
+export async function generateMetadata({ params }: PageProps<"/users/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  const profile = await profileService.getUserOnServer(id);
+  if (!profile) return { title: "Rider not found | Speek" };
 
-// Ruta reservada: Paula la construye en feature/user-profile
-export default function UserProfilePage() {
-  return <PagePlaceholder title="User profile" owner="Paula" branch="feature/user-profile" />;
+  const description = profile.bio || `${profile.name}'s garage, builds and posts on Speek.`;
+  return {
+    title: `${profile.name} (@${profile.username}) | Speek`,
+    description,
+    openGraph: { title: `${profile.name} on Speek`, description, images: profile.picture ? [profile.picture] : undefined },
+  };
+}
+
+export default function UserProfilePage({ params }: PageProps<"/users/[id]">) {
+  return (
+    <Suspense fallback={<LoadingState label="Loading profile…" />}>
+      <UserProfileContent params={params} />
+    </Suspense>
+  );
+}
+
+// params is request data: read inside <Suspense> (Cache Components)
+async function UserProfileContent({ params }: Pick<PageProps<"/users/[id]">, "params">) {
+  const { id } = await params;
+  return <UserProfile userId={id} />;
 }
