@@ -12,7 +12,13 @@ export { default as VehicleForm } from "./components/VehicleForm";
 export {
   EMPTY_VEHICLE_FORM,
   formToPayload,
+  formToUpdatePayload,
   vehicleToForm,
   type VehicleFormValues,
   type VehiclePayload,
 } from "./vehicle-form";
+export { default as VehicleProfileView } from "./components/profile/VehicleProfileView";
+export { useVehicleProfile } from "./hooks/useVehicleProfile";
+export { vehicleService } from "./services/vehicle.service";
+export type { VehicleProfile } from "./types";
+export { default as EditVehicleView } from "./components/EditVehicleView";

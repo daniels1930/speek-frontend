@@ -14,11 +14,11 @@ export function VehicleTypeBadge({ type }: { type: VehicleType }) {
   );
 }
 
-// Badge rojo del vehículo principal (Figma: Main badge)
-export function MainBadge() {
+// Badge rojo del vehículo principal (Figma: Main badge). En el perfil dice "Main vehicle"
+export function MainBadge({ label = "Main" }: { label?: string }) {
   return (
     <span className="flex h-6 items-center rounded-selector bg-primary px-2 text-xs leading-4 font-semibold tracking-[0.96px] text-primary-content uppercase">
-      Main
+      {label}
     </span>
   );
 }
