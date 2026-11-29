@@ -42,7 +42,7 @@ function latestInstalled(mods: VehicleMod[]) {
     .slice(0, 3);
 }
 
-// Lo que recibe la pestaña Build (la arma la página con la feature build)
+// Lo que reciben las pestañas Build y Questions (las arman sus features)
 export interface BuildTabContext {
   vehicle: VehicleProfile;
   isOwner: boolean;
@@ -52,16 +52,17 @@ export interface BuildTabContext {
 
 interface VehicleProfileViewProps {
   vehicleId: string;
-  /** "build" = /vehicles/:id/build; por defecto el resumen (Overview / Posts) */
-  section?: "overview" | "build";
-  renderBuild?: (context: BuildTabContext) => ReactNode;
+  /** "build" = /vehicles/:id/build, "questions" = /vehicles/:id/questions; por defecto el resumen (Overview / Posts) */
+  section?: "overview" | "build" | "questions";
+  /** Contenido de la pestaña Build o Questions */
+  renderSection?: (context: BuildTabContext) => ReactNode;
 }
 
 // Figma: 09 · Vehicle profile (Visitor / Owner / No photo) y 11 · Build, que comparten el encabezado
 export default function VehicleProfileView({
   vehicleId,
   section = "overview",
-  renderBuild,
+  renderSection,
 }: VehicleProfileViewProps) {
   const router = useRouter();
   // ?tab=posts muestra las publicaciones en lugar del resumen
@@ -69,6 +70,7 @@ export default function VehicleProfileView({
   const showPosts =
     section === "overview" && searchParams.get("tab") === "posts";
   const showBuild = section === "build";
+  const showQuestions = section === "questions";
   const profile = useVehicleProfile(vehicleId);
   const { vehicle, isOwner, busy } = profile;
   // Foto elegida en la galería; por defecto la principal
@@ -173,7 +175,7 @@ export default function VehicleProfileView({
   );
 
   // Título y descripción de la pestaña con los datos del vehículo (React los sube al <head>)
-  const pageTitle = `${vehicleName(vehicle)}${showBuild ? " build" : ""} | Speek`;
+  const pageTitle = `${vehicleName(vehicle)}${showBuild ? " build" : showQuestions ? " questions" : ""} | Speek`;
   const pageDescription =
     vehicle.description ??
     `${vehicle.brand} ${vehicle.model} by @${vehicle.user.username} on Speek`;
@@ -212,11 +214,19 @@ export default function VehicleProfileView({
       <section className="flex flex-col gap-12 pt-12 pb-20">
         <VehicleTabs
           vehicleId={vehicle.id}
-          active={showBuild ? "build" : showPosts ? "posts" : "overview"}
+          active={
+            showBuild
+              ? "build"
+              : showQuestions
+                ? "questions"
+                : showPosts
+                  ? "posts"
+                  : "overview"
+          }
           buildCount={vehicle.modifications.length}
         />
-        {showBuild ? (
-          renderBuild?.({
+        {showBuild || showQuestions ? (
+          renderSection?.({
             vehicle,
             isOwner,
             updatePaint: profile.updatePaint,
@@ -238,7 +248,7 @@ export default function VehicleProfileView({
       </section>
 
       {/* El resumen del build y lo último instalado van en Overview */}
-      {!showPosts && !showBuild && (
+      {!showPosts && !showBuild && !showQuestions && (
         <>
           <BuildBanner
             vehicleId={vehicle.id}
