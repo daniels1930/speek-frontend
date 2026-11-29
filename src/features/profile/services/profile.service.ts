@@ -17,9 +17,13 @@ export const profileService = {
   /** Server version for generateMetadata: the endpoint is public, so it needs no token. Null if not found */
   async getUserOnServer(id: string): Promise<Profile | null> {
     if (!/^\d+$/.test(id)) return null;
-    const res = await fetch(`${API_BASE_URL}/users/${id}`);
-    if (!res.ok) return null;
-    return res.json();
+    try {
+      const res = await fetch(`${API_BASE_URL}/users/${id}`);
+      return res.ok ? await res.json() : null;
+    } catch {
+      // Backend not reachable (for example during the build): the page falls back to a generic title
+      return null;
+    }
   },
 
   updateMe(changes: ProfileUpdate): Promise<Profile> {
