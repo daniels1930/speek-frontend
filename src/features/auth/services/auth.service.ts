@@ -33,4 +33,25 @@ export const authService = {
   getMe(): Promise<PublicUser> {
     return api.get<PublicUser>("/users/me");
   },
+
+  // The backend always answers the same message, even if the email does not exist
+  forgotPassword(email: string): Promise<{ message: string }> {
+    return api.post<{ message: string }>("/auth/forgot-password", { email });
+  },
+
+  // The token comes from the email link (/reset-password?token=...) and works only once
+  resetPassword(token: string, newPassword: string): Promise<{ message: string }> {
+    return api.post<{ message: string }>("/auth/reset-password", { token, newPassword });
+  },
+
+  // Saves the onboarding answer: whether the user already has a vehicle
+  completeOnboarding(hasVehicle: boolean): Promise<OnboardingResult> {
+    return api.patch<OnboardingResult>("/users/me/onboarding", { has_vehicle: hasVehicle });
+  },
+};
+
+export type OnboardingResult = {
+  has_completed_onboarding: boolean;
+  has_vehicle: boolean;
+  next_step: "add_vehicle" | "community";
 };
