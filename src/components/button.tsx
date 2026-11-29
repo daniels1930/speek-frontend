@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from "react";
 
-type ButtonVariant = "primary" | "secondary" | "outline";
+type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger";
 type ButtonSize = "sm" | "md" | "lg";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -19,6 +19,10 @@ const VARIANTS: Record<ButtonVariant, string> = {
   primary: "bg-base-content text-base-100 hover:bg-base-content/85",
   secondary: "bg-base-content/24 text-base-content hover:bg-base-content/34",
   outline: "border-base-300 bg-base-content/6 text-base-content hover:bg-base-content/16",
+  // Figma Ghost: sin fondo (Cancel de los diálogos)
+  ghost: "border-transparent bg-transparent text-base-content hover:bg-base-content/10",
+  // Figma Danger: rojo de error para acciones destructivas (Delete)
+  danger: "border-transparent bg-error text-error-content hover:bg-error/85",
 };
 
 // Figma heights: 36, 52 and 64 px
