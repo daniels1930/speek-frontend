@@ -9,7 +9,7 @@ export default function VehicleBuildView({ vehicleId }: { vehicleId: string }) {
     <VehicleProfileView
       vehicleId={vehicleId}
       section="build"
-      renderBuild={({ vehicle, isOwner, updatePaint, refresh }) => (
+      renderSection={({ vehicle, isOwner, updatePaint, refresh }) => (
         <VehicleBuild
           vehicle={vehicle}
           isOwner={isOwner}
