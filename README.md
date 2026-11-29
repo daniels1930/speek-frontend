@@ -120,6 +120,33 @@ Rutas: `/garage`, `/garage/new`, `/vehicles/[id]`, `/vehicles/[id]/edit`, `/vehi
 
 Rutas: `/`, `/home`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/onboarding`, `/profile`, `/profile/edit`, `/users/[id]`, `/users/[id]/followers`, `/admin/users`, `/admin/posts`, `/admin/comments`, `/forbidden` y la página 404.
 
+Código: `src/features/auth` (formularios de cuenta y onboarding), `src/features/home` (landing y home), `src/features/profile` (perfiles y seguidores) y `src/features/admin` (panel de administración).
+
+Usuarios del seed para probar (contraseña `Password123!`): `admin_speek` (administrador), `juanes_z`, `valen_moto` y `santi_dream` (usuarios normales).
+
+#### Funcionalidades y cómo validarlas
+
+| Funcionalidad | Ruta | Endpoints del backend | Cómo validarla |
+|---|---|---|---|
+| Landing pública | `/` | `GET /car/featured`, `GET /car/popular-builds` | Sin sesión se ven las secciones del Figma con vehículos reales. Con sesión, `/` lleva a `/home`. "Load more builds" trae más builds |
+| Home | `/home` | Los de la landing + `GET /post/feed` | Con sesión se ven los botones "Go to my garage" / "New post" y "Latest posts" con "Load more posts" |
+| Registro | `/register` | `POST /auth/register` | Enviar vacío muestra el error de cada campo. Con datos válidos se crea la cuenta, se guarda la sesión y abre el onboarding. Un correo repetido muestra el error del backend |
+| Login | `/login` | `POST /auth/login` | Con `santi_dream` entra. Con una contraseña incorrecta muestra "Invalid credentials" debajo del campo. Si el usuario no terminó el onboarding, lo lleva ahí |
+| Recuperar contraseña | `/forgot-password` | `POST /auth/forgot-password` | Un correo inválido muestra error. Uno válido muestra "Check your inbox" y permite reenviar |
+| Restablecer contraseña | `/reset-password?token=…` | `POST /auth/reset-password` | Fuera de producción `forgot-password` devuelve `reset_token`: con él se cambia la contraseña y sale "Password updated". Sin token, o con uno usado o vencido, sale "Link expired" y se pide uno nuevo |
+| Onboarding | `/onboarding` | `PATCH /users/me/onboarding` | Una cuenta nueva pasa por los 4 pasos. "Continue" sin elegir muestra un error. El último paso cambia si elige carro/moto o "Not yet" |
+| Mi perfil | `/profile` | `GET /users/me` | Pestañas Vehicles, Builds, Posts y Groups con estados vacíos y estadísticas del garaje. "Share profile" copia el enlace |
+| Perfil de otro usuario | `/users/[id]` | `GET /users/:id`, `GET /followers`, `POST /followers`, `DELETE /followers/:id` | "Follow" cambia al instante y suma un seguidor. Si el backend falla, vuelve atrás y muestra un toast. El título de la pestaña lleva el nombre del usuario (`generateMetadata`) |
+| Editar perfil | `/profile/edit` | `PATCH /users/me`, `POST /uploads` | La vista previa cambia mientras se escribe. Un username repetido (por ejemplo `juanes_z`) muestra la alerta y el error en el campo. Al guardar, el menú de la barra muestra el nuevo nombre y foto |
+| Seguidores y seguidos | `/users/[id]/followers` | `GET /followers` | Las pestañas cambian la URL (`?tab=following`). La búsqueda filtra, "Load more" muestra de 8 en 8 y una lista vacía muestra su estado |
+| Administración de usuarios | `/admin/users` | `GET /users`, `PATCH /users/:id/suspend`, `/reactivate`, `/role`, `DELETE /users/:id` | Con `admin_speek`: buscar, filtrar, suspender, reactivar, cambiar rol y eliminar (este último pide escribir el username exacto). En la propia cuenta el menú aparece deshabilitado |
+| Moderar publicaciones | `/admin/posts` | `GET /post/feed`, `GET /post/:id`, `GET /comments/post/:id`, `DELETE /post/:id`, `DELETE /comments/:id` | Buscar, paginar, abrir "Ver detalle" (`?post=ID`) y eliminar la publicación o un comentario con su modal |
+| Moderar comentarios | `/admin/comments` | `GET /post/feed`, `GET /comments/post/:id`, `DELETE /comments/:id` | Lista todos los comentarios con su publicación. Se pueden buscar, paginar y eliminar |
+| 403 | `/forbidden` | — | Con `santi_dream`, abrir `/admin/users` lleva a "Sin permisos" |
+| 404 | cualquier ruta que no existe | — | Abrir `/esta-ruta-no-existe` muestra "Wrong turn." |
+
+Todas las pantallas con datos tienen estado de carga, vacío y error. Los errores se muestran con Alert o Toast, nunca con `window.alert`.
+
 Pruebas E2E (`e2e/auth.spec.ts`), con el backend corriendo y el seed cargado:
 
 | Prueba | Qué comprueba |
