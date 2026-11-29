@@ -2,17 +2,19 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { session } from "@/shared/lib/session";
+import { selectHasHydrated, selectIsAuthenticated, useSessionStore } from "@/shared/store/session.store";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const hasHydrated = useSessionStore(selectHasHydrated);
+  const isAuthenticated = useSessionStore(selectIsAuthenticated);
 
   useEffect(() => {
     // Si el usuario ya tiene sesión, lo redirige al feed
-    if (session.isAuthenticated()) {
+    if (hasHydrated && isAuthenticated) {
       router.replace("/feed");
     }
-  }, [router]);
+  }, [hasHydrated, isAuthenticated, router]);
 
   return (
     <main className="flex min-h-screen items-center justify-center p-4">

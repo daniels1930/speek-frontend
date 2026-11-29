@@ -1,10 +1,11 @@
-import { session } from "./session";
+import { useSessionStore } from "@/shared/store/session.store";
+import { useToastStore } from "@/shared/store/toast.store";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000";
 
 // isJson en false para subir archivos: el navegador pone el Content-Type de FormData
 function getHeaders(isJson = true): HeadersInit {
-  const token = session.getToken();
+  const token = useSessionStore.getState().token;
   const headers: Record<string, string> = isJson ? { "Content-Type": "application/json" } : {};
   if (token) {
     headers["Authorization"] = `Bearer ${token}`;
@@ -15,13 +16,12 @@ function getHeaders(isJson = true): HeadersInit {
 // Si el backend responde con error, lanza su mensaje; si no, devuelve el JSON tipado
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
-    // Si el token venció o no es válido (401), borra la sesión y redirige al login.
-    // Sin sesión no se redirige: en el login, un 401 es una contraseña incorrecta y debe verse el error
-    if (res.status === 401 && session.isAuthenticated()) {
-      session.removeToken();
-      if (typeof window !== "undefined") {
-        window.location.replace("/login");
-      }
+    // Si el token venció o no es válido (401), limpia la sesión y avisa con Toast.
+    // AuthGuard detecta isAuthenticated=false y redirige a /login sin recargar la página
+    // para que el Toast siga visible. Sin sesión no se dispara: en el login un 401 es contraseña incorrecta.
+    if (res.status === 401 && useSessionStore.getState().isAuthenticated) {
+      useSessionStore.getState().clearSession();
+      useToastStore.getState().show("Your session has expired. Please log in again.", "warning");
     }
 
     const data = await res.json().catch(() => ({}));

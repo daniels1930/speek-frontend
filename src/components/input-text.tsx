@@ -4,8 +4,10 @@ import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { AlertIcon } from "./icons";
 
 export interface InputTextProps extends InputHTMLAttributes<HTMLInputElement> {
-  /** Text shown above the field */
-  label: string;
+  /** Text shown above the field (can carry a red * for required) */
+  label: ReactNode;
+  /** Help text under the field, like "0 / 80". Hidden while there is an error */
+  hint?: ReactNode;
   /** Error message. When set, the field turns red */
   error?: string;
   /** Icon on the left, like the password lock */
@@ -16,6 +18,7 @@ export interface InputTextProps extends InputHTMLAttributes<HTMLInputElement> {
 
 export default function InputText({
   label,
+  hint,
   error,
   icon,
   endContent,
@@ -62,6 +65,7 @@ export default function InputText({
           {error}
         </p>
       )}
+      {!error && hint && <p className="text-xs text-base-content/70">{hint}</p>}
     </div>
   );
 }
