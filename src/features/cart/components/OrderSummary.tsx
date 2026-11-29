@@ -36,28 +36,40 @@ export default function OrderSummary({
   const [preview, setPreview] = useState<CheckoutPreviewResponse | null>(null);
   const [isLoadingPreview, setIsLoadingPreview] = useState(true);
   const [previewError, setPreviewError] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
 
-  const loadPreview = useCallback(async () => {
+  const handleRetryPreview = useCallback(() => {
     setIsLoadingPreview(true);
     setPreviewError(null);
-    try {
-      const data = await cartService.getCheckoutPreview();
-      setPreview(data);
-    } catch (err) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : "Could not load checkout preview from server.";
-      setPreviewError(message);
-      showToast(message, "error");
-    } finally {
-      setIsLoadingPreview(false);
-    }
-  }, [showToast]);
+    setReloadTick((n) => n + 1);
+  }, []);
 
   useEffect(() => {
-    loadPreview();
-  }, [loadPreview, items.length]);
+    let active = true;
+    cartService
+      .getCheckoutPreview()
+      .then((data) => {
+        if (!active) return;
+        setPreview(data);
+        setPreviewError(null);
+      })
+      .catch((err) => {
+        if (!active) return;
+        const message =
+          err instanceof Error
+            ? err.message
+            : "Could not load checkout preview from server.";
+        setPreviewError(message);
+        showToast(message, "error");
+      })
+      .finally(() => {
+        if (active) setIsLoadingPreview(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [showToast, items.length, reloadTick]);
 
   const serverItemCount = preview
     ? preview.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0)
@@ -117,7 +129,7 @@ export default function OrderSummary({
           <p className="text-xs text-base-content/80">{previewError}</p>
           <button
             type="button"
-            onClick={loadPreview}
+            onClick={handleRetryPreview}
             className="btn btn-xs h-8 rounded-field border border-base-300 bg-base-200 px-3 text-xs font-semibold text-base-content hover:bg-base-300"
           >
             Retry preview
