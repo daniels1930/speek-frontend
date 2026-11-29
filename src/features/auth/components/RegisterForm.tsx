@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button, InputPassword, InputText } from "@/components";
@@ -94,7 +95,8 @@ export default function RegisterForm() {
       });
 
       loginSession(response);
-      router.push("/feed");
+      // A new account always starts with the onboarding (Figma 06)
+      router.replace("/onboarding");
     } catch (error) {
       setFormError(
         error instanceof Error
@@ -190,9 +192,9 @@ export default function RegisterForm() {
 
       <p className="text-center text-sm text-base-content/70">
         Already have an account?{" "}
-        <a className="font-medium text-base-content hover:underline" href="/login">
+        <Link className="font-medium text-base-content hover:underline" href="/login">
           Log in
-        </a>
+        </Link>
       </p>
     </form>
   );

@@ -34,8 +34,9 @@ export default function LoginForm() {
     try {
       const response = await authService.login({ login: login.trim(), password });
       loginSession(response);
-      // replace: going back should not return to the login page
-      router.replace("/feed");
+      // Users who never finished the onboarding go there first; replace: going back should not return to login
+      const needsOnboarding = response.user.onboarding?.completed === false;
+      router.replace(needsOnboarding ? "/onboarding" : "/feed");
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       setIsLoading(false);
@@ -69,7 +70,6 @@ export default function LoginForm() {
         error={fieldErrors.password ?? formError ?? undefined}
       />
 
-      {/* Recuperar contraseña todavía no tiene página: lleva a la 404 */}
       <Link href="/forgot-password" className="-mt-2 self-end text-sm font-medium text-base-content/70 hover:text-base-content hover:underline">
         Forgot your password?
       </Link>
