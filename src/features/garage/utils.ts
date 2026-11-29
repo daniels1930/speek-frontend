@@ -28,11 +28,26 @@ const COLOR_WORDS: Record<string, string> = {
   purple: "#a855f7", morado: "#a855f7",
 };
 
+// Pinturas del selector de color (Figma: palette/*). Se guardan por nombre en el vehículo
+export const PAINTS = [
+  { name: "Midnight Black", hex: "#0b0b0d" },
+  { name: "Pearl White", hex: "#f2f2ef" },
+  { name: "Silver", hex: "#bfc3c8" },
+  { name: "Graphite", hex: "#3a3d42" },
+  { name: "Rosso", hex: "#c8102e" },
+  { name: "Miami Blue", hex: "#00a3e0" },
+  { name: "Nardo Gray", hex: "#8a8d8f" },
+  { name: "Giallo", hex: "#f5c400" },
+] as const;
+
 // "Pearl White" → blanco perla · "#ff0000" → tal cual · desconocido → null (no se pinta el punto)
 export function colorToCss(color: string | null): string | null {
   if (!color) return null;
   const value = color.trim().toLowerCase();
   if (value.startsWith("#")) return value;
+  // Primero el nombre exacto de una pintura (así "Miami Blue" no queda como azul genérico)
+  const paint = PAINTS.find((p) => p.name.toLowerCase() === value);
+  if (paint) return paint.hex;
   const words = value.split(/\s+/).reverse();
   const match = words.find((word) => COLOR_WORDS[word]);
   return match ? COLOR_WORDS[match] : null;
