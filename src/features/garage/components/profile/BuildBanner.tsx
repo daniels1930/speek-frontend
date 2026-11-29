@@ -1,28 +1,23 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import FluxLines from "@/components/flux-lines";
 import type { VehicleType } from "../../types";
+import { parsePaint } from "../../paint";
 import { formatMoney } from "../../utils";
+import VehicleModel3D from "./VehicleModel3DLazy";
 import { BLEED, CONTAINER, DISPLAY, LABEL } from "./layout";
-
-// El visor 3D (three.js) solo se descarga en el navegador y cuando se abre un perfil
-const VehicleModel3D = dynamic(() => import("./VehicleModel3D"), {
-  ssr: false,
-  loading: () => (
-    <span className="loading loading-spinner loading-md absolute top-1/2 left-1/2 -translate-1/2" />
-  ),
-});
 
 interface BuildBannerProps {
   vehicleId: string;
   vehicleType: VehicleType;
   /** Color CSS del vehículo para pintar el modelo (null = color del modelo) */
   paint: string | null;
+  /** Pintura guardada ("Rosso · Matte"): de aquí sale el acabado */
+  color?: string | null;
   title: string;
   installed: number;
   planned: number;
@@ -41,6 +36,7 @@ export default function BuildBanner({
   vehicleId,
   vehicleType,
   paint,
+  color,
   title,
   installed,
   planned,
@@ -116,6 +112,7 @@ export default function BuildBanner({
             <VehicleModel3D
               type={vehicleType}
               paint={paint}
+              finish={parsePaint(color ?? null)?.finish}
               trackRef={bannerRef}
             />
           </div>

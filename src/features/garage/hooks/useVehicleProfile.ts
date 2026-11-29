@@ -145,6 +145,21 @@ export function useVehicleProfile(carId: string) {
     }
   }
 
+  // Pintura nueva desde el Build: se guarda y el perfil (hero, specs, modelo 3D) se actualiza
+  async function updatePaint(color: string) {
+    try {
+      await vehicleService.updateVehicle(carId, { color });
+      setVehicle((current) => (current ? { ...current, color } : current));
+      showToast(`Paint changed to ${color}`, "success");
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Could not change the paint",
+        "error",
+      );
+      throw err;
+    }
+  }
+
   return {
     vehicle,
     isLoading,
@@ -155,6 +170,9 @@ export function useVehicleProfile(carId: string) {
     inDreamGarage: !!dream,
     followsOwner: !!ownerFollow,
     busy,
+    // Vuelve a pedir el vehículo sin mostrar la carga (ej. después de cambiar el build)
+    refresh: load,
+    updatePaint,
     retry: () => {
       setIsLoading(true);
       load();

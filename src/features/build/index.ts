@@ -1,2 +1,4 @@
-// Feature reservada en la preparación del repo: aquí se exporta lo que usen las páginas
-export {};
+export { default as VehicleBuild } from "./components/VehicleBuild";
+export { buildService } from "./services/build.service";
+export type { BuildMod, CatalogPart } from "./types";
+export { default as VehicleBuildView } from "./components/VehicleBuildView";

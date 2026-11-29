@@ -2,35 +2,17 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LoadingState } from "@/components";
-import { VehicleProfileView, vehicleName } from "@/features/garage";
+import { VehicleProfileView } from "@/features/garage";
 import { getVehicleForPage } from "@/features/garage/server/get-vehicle";
+
+// Respaldo: la vista cambia el título por el del vehículo apenas lo carga
+export const metadata: Metadata = { title: "Vehicle profile | Speek" };
+
+// Se arma en el cliente con datos del backend: no aplica la validación de navegación instantánea
+export const instant = false;
 
 interface VehiclePageProps {
   params: Promise<{ id: string }>;
-}
-
-// Título y descripción con los datos del vehículo (para la pestaña y al compartir el enlace)
-export async function generateMetadata({
-  params,
-}: VehiclePageProps): Promise<Metadata> {
-  const { id } = await params;
-  const vehicle = await getVehicleForPage(id);
-  if (!vehicle || vehicle === "error")
-    return { title: "Vehicle profile | Speek" };
-
-  const name = vehicleName(vehicle);
-  const description =
-    vehicle.description ??
-    `${vehicle.brand} ${vehicle.model} by @${vehicle.user.username} on Speek`;
-  return {
-    title: `${name} | Speek`,
-    description,
-    openGraph: {
-      title: name,
-      description,
-      images: vehicle.photo ? [vehicle.photo] : undefined,
-    },
-  };
 }
 
 // 09 · Vehicle profile

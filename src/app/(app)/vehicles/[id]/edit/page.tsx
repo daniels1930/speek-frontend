@@ -5,6 +5,9 @@ import { EditVehicleView } from "@/features/garage";
 
 export const metadata: Metadata = { title: "Edit vehicle | Speek" };
 
+// Página privada que se arma en el cliente: no aplica la validación de navegación instantánea
+export const instant = false;
+
 interface EditVehiclePageProps {
   params: Promise<{ id: string }>;
 }

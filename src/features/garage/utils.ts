@@ -1,3 +1,4 @@
+import { ALL_PAINTS, parsePaint } from "./paint";
 import type { GarageVehicle } from "./types";
 
 // "Nissan 370Z · 2019"
@@ -58,11 +59,13 @@ export const PAINTS = [
 
 // "Pearl White" → blanco perla · "#ff0000" → tal cual · desconocido → null (no se pinta el punto)
 export function colorToCss(color: string | null): string | null {
-  if (!color) return null;
-  const value = color.trim().toLowerCase();
+  // "Rosso · Gloss": el acabado no cambia el color
+  const name = parsePaint(color)?.name;
+  if (!name) return null;
+  const value = name.toLowerCase();
   if (value.startsWith("#")) return value;
   // Primero el nombre exacto de una pintura (así "Miami Blue" no queda como azul genérico)
-  const paint = PAINTS.find((p) => p.name.toLowerCase() === value);
+  const paint = [...ALL_PAINTS, ...PAINTS].find((p) => p.name.toLowerCase() === value);
   if (paint) return paint.hex;
   const words = value.split(/\s+/).reverse();
   const match = words.find((word) => COLOR_WORDS[word]);
