@@ -120,6 +120,19 @@ Rutas: `/garage`, `/garage/new`, `/vehicles/[id]`, `/vehicles/[id]/edit`, `/vehi
 
 Rutas: `/`, `/home`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/onboarding`, `/profile`, `/profile/edit`, `/users/[id]`, `/users/[id]/followers`, `/admin/users`, `/admin/posts`, `/admin/comments`, `/forbidden` y la página 404.
 
+Pruebas E2E (`e2e/auth.spec.ts`), con el backend corriendo y el seed cargado:
+
+| Prueba | Qué comprueba |
+|---|---|
+| Registro | Una persona nueva se registra y queda con la sesión guardada en el store |
+| Errores del registro | El formulario vacío muestra el mensaje de cada campo |
+| Login | `santi_dream` inicia sesión y llega a una página con sesión |
+| Contraseña incorrecta | Se queda en `/login` y ve "Invalid credentials" |
+| 403 en admin | Un usuario normal que abre `/admin/users` termina en `/forbidden` |
+| Admin sin sesión | `/admin/users` sin sesión manda a `/login` |
+
+Cada corrida crea un usuario nuevo `e2e_…` en la base de datos local.
+
 ### Diana — Comunidad, Discover y grupos
 
 Rutas: `/feed`, `/posts/new`, `/posts/[id]`, `/saved`, `/discover`, `/search`, `/groups`, `/groups/new`, `/groups/[id]`.
