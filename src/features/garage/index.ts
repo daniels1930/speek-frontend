@@ -8,3 +8,11 @@ export { useMyGarage } from "./hooks/useMyGarage";
 export { garageService } from "./services/garage.service";
 export type { GarageVehicle, VehicleStats } from "./types";
 export { vehicleLine, vehicleName, vehicleSpecs } from "./utils";
+export { default as VehicleForm } from "./components/VehicleForm";
+export {
+  EMPTY_VEHICLE_FORM,
+  formToPayload,
+  vehicleToForm,
+  type VehicleFormValues,
+  type VehiclePayload,
+} from "./vehicle-form";

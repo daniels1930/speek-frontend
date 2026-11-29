@@ -1,5 +1,6 @@
 import { api } from "@/shared/lib/api";
 import type { GarageVehicle, VehicleStats } from "../types";
+import type { VehiclePayload } from "../vehicle-form";
 
 const id = (value: string) => encodeURIComponent(value);
 
@@ -27,6 +28,23 @@ export const garageService = {
 
   setMainVehicle(carId: string): Promise<GarageVehicle> {
     return api.patch<GarageVehicle>(`/car/${id(carId)}/principal`);
+  },
+
+  createVehicle(payload: VehiclePayload): Promise<GarageVehicle> {
+    return api.post<GarageVehicle>("/car", payload);
+  },
+
+  // Sube la imagen (POST /uploads) y devuelve la URL que se guarda en photo o en la galería
+  async uploadImage(file: File): Promise<string> {
+    const formData = new FormData();
+    formData.append("file", file);
+    const { url } = await api.upload<{ id: string; url: string }>("/uploads", formData);
+    return url;
+  },
+
+  // Foto de la galería: se guarda la URL que devolvió uploadImage
+  addVehiclePhoto(carId: string, photoUrl: string): Promise<unknown> {
+    return api.post("/car-photos", { carId: Number(carId), photo_url: photoUrl });
   },
 
   deleteVehicle(carId: string): Promise<void> {
