@@ -37,7 +37,7 @@ function BoxVideo({ src, poster }: { src: string; poster: string }) {
 // On hover the border lights up ("Let me glow") and the arrow moves
 export default function GarageBoxes() {
   return (
-    <section className={`${SECTION} flex flex-col gap-12 pt-10`}>
+    <section className={`${SECTION} flex flex-col gap-12 pt-28 lg:pt-44`}>
       <div className="flex flex-col gap-2">
         <h2 className="font-display text-4xl font-bold uppercase italic lg:text-[64px] lg:leading-none">One garage. Every rider.</h2>
         <p className="text-2xl font-light text-base-content/55">Four things, one place</p>
