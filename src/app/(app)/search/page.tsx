@@ -1,9 +1,18 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components";
+import { Suspense } from "react";
+import SearchResultsPage from "@/features/discover/components/SearchResultsPage";
 
 export const metadata: Metadata = { title: "Search | Speek" };
+export const instant = false;
 
-// Ruta reservada: Diana la construye en feature/discover
 export default function SearchPage() {
-  return <PagePlaceholder title="Search" owner="Diana" branch="feature/discover" />;
+  return (
+    <Suspense
+      fallback={
+        <div className="skeleton h-96 w-full rounded-xl" aria-label="Loading search" />
+      }
+    >
+      <SearchResultsPage />
+    </Suspense>
+  );
 }
