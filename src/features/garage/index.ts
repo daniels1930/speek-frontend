@@ -12,7 +12,17 @@ export { default as VehicleForm } from "./components/VehicleForm";
 export {
   EMPTY_VEHICLE_FORM,
   formToPayload,
+  formToUpdatePayload,
   vehicleToForm,
   type VehicleFormValues,
   type VehiclePayload,
 } from "./vehicle-form";
+export { default as VehicleProfileView, type BuildTabContext } from "./components/profile/VehicleProfileView";
+export { useVehicleProfile } from "./hooks/useVehicleProfile";
+export { vehicleService } from "./services/vehicle.service";
+export type { VehicleProfile } from "./types";
+export { default as EditVehicleView } from "./components/EditVehicleView";
+export { default as VehicleModel3D } from "./components/profile/VehicleModel3DLazy";
+export { BLEED, CONTAINER, DISPLAY, H1, LABEL } from "./components/profile/layout";
+export { PAINTS, colorToCss, formatMoney, formatMonth, vehicleDetails } from "./utils";
+export { ALL_PAINTS, FINISHES, PAINT_GROUPS, formatPaint, parsePaint, type Finish } from "./paint";

@@ -11,24 +11,26 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <AuthGuard>
       <RoleGuard allowedRoles={[USER_ROLES.ADMIN]}>
-        <Navbar
-          links={NAV_LINKS}
-          actions={
-            <>
-              <NotificationBell />
-              <CartButton />
-            </>
-          }
-          userMenu={<SessionMenu />}
-        />
-        <main className="mx-auto w-full max-w-392 px-4 py-10 lg:px-8">
-          {/* Suspense: las pestañas leen la URL con usePathname */}
-          <Suspense>
-            <AdminTabs />
-          </Suspense>
-          {children}
-        </main>
-        <Footer />
+        <div className="flex min-h-dvh flex-col">
+          <Navbar
+            links={NAV_LINKS}
+            actions={
+              <>
+                <NotificationBell />
+                <CartButton />
+              </>
+            }
+            userMenu={<SessionMenu />}
+          />
+          <main className="mx-auto w-full max-w-392 flex-1 px-4 py-10 lg:px-8">
+            {/* Suspense: las pestañas leen la URL con usePathname */}
+            <Suspense>
+              <AdminTabs />
+            </Suspense>
+            {children}
+          </main>
+          <Footer />
+        </div>
       </RoleGuard>
     </AuthGuard>
   );

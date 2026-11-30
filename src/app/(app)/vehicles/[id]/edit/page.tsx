@@ -1,9 +1,27 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components";
+import { Suspense } from "react";
+import { LoadingState } from "@/components";
+import { EditVehicleView } from "@/features/garage";
 
 export const metadata: Metadata = { title: "Edit vehicle | Speek" };
 
-// Ruta reservada: Daniels la construye en feature/vehicle-profile
-export default function EditVehiclePage() {
-  return <PagePlaceholder title="Edit vehicle" owner="Daniels" branch="feature/vehicle-profile" />;
+// Página privada que se arma en el cliente: no aplica la validación de navegación instantánea
+export const instant = false;
+
+interface EditVehiclePageProps {
+  params: Promise<{ id: string }>;
+}
+
+// 08 · Edit vehicle (solo el dueño)
+export default function EditVehiclePage({ params }: EditVehiclePageProps) {
+  return (
+    <Suspense fallback={<LoadingState label="Loading vehicle…" />}>
+      <EditVehicleContent params={params} />
+    </Suspense>
+  );
+}
+
+async function EditVehicleContent({ params }: EditVehiclePageProps) {
+  const { id } = await params;
+  return <EditVehicleView vehicleId={id} />;
 }
