@@ -22,7 +22,7 @@ import PostDetail from "./PostDetail";
 
 function contextOf(post: ModerationPost) {
   const vehicle = post.car ? [`${post.car.brand} ${post.car.model}`, post.car.year].filter(Boolean).join(" · ") : null;
-  return [post.group?.name ?? "Comunidad general", vehicle ?? "Sin vehículo asociado"].join(" · ");
+  return [post.group?.name ?? "General community", vehicle ?? "No linked vehicle"].join(" · ");
 }
 
 // /admin/posts (list) and /admin/posts?post=ID (detail). The detail id lives in the URL, so it uses useSearchParams
@@ -46,7 +46,7 @@ export default function PostsModeration() {
       setPosts(await moderationService.listPosts());
       setState("ready");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudieron cargar las publicaciones.");
+      setError(err instanceof Error ? err.message : "Could not load the posts.");
       setState("error");
     }
   }, []);
@@ -73,10 +73,10 @@ export default function PostsModeration() {
     try {
       await moderationService.deletePost(toDelete.id);
       setPosts((current) => current.filter((post) => post.id !== toDelete.id));
-      setResult(`La publicación de @${toDelete.user.username} se ha eliminado.`);
+      setResult(`@${toDelete.user.username}'s post has been deleted.`);
       setToDelete(null);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "No se pudo eliminar la publicación.", "error");
+      showToast(err instanceof Error ? err.message : "Could not delete the post.", "error");
     } finally {
       setIsDeleting(false);
     }
@@ -86,13 +86,13 @@ export default function PostsModeration() {
     <AdminModal
       isOpen={Boolean(toDelete)}
       tone="danger"
-      title="Eliminar publicación"
+      title="Delete post"
       description={
         toDelete
-          ? `Se eliminará la publicación de @${toDelete.user.username} con sus fotos, likes y comentarios. Esta acción no se puede deshacer.`
+          ? `@${toDelete.user.username}'s post will be deleted with its photos, likes and comments. This action cannot be undone.`
           : ""
       }
-      confirmLabel="Eliminar publicación"
+      confirmLabel="Delete post"
       confirmIcon={<Trash2 aria-hidden size={16} />}
       isLoading={isDeleting}
       onConfirm={confirmDelete}
@@ -103,7 +103,7 @@ export default function PostsModeration() {
   if (detailId) {
     return (
       <div className="flex flex-col gap-6">
-        <ModerationHeader title="Detalle de publicación" active="posts" />
+        <ModerationHeader title="Post details" active="posts" />
         {result && <ResultNotice message={result} onClose={() => setResult(null)} />}
         <PostDetail
           key={detailId}
@@ -120,7 +120,7 @@ export default function PostsModeration() {
 
   return (
     <div className="flex flex-col gap-6">
-      <ModerationHeader title="Administración de contenido" active="posts" />
+      <ModerationHeader title="Content moderation" active="posts" />
       <ModerationSearch
         value={query}
         onChange={(value) => {
@@ -129,14 +129,14 @@ export default function PostsModeration() {
         }}
       />
       <p className="text-sm font-semibold">
-        {filtered.length} {filtered.length === 1 ? "publicación" : "publicaciones"}
+        {filtered.length} {filtered.length === 1 ? "post" : "posts"}
       </p>
       {result && <ResultNotice message={result} onClose={() => setResult(null)} />}
 
-      {state === "loading" && <LoadingState label="Cargando publicaciones…" />}
+      {state === "loading" && <LoadingState label="Loading posts…" />}
       {state === "error" && <ErrorState message={error} onRetry={load} />}
       {state === "ready" && filtered.length === 0 && (
-        <EmptyState title="Sin resultados" description={query ? "Ninguna publicación coincide con la búsqueda." : "Todavía no hay publicaciones."} />
+        <EmptyState title="No results" description={query ? "No posts match your search." : "There are no posts yet."} />
       )}
 
       {state === "ready" && filtered.length > 0 && (
@@ -145,13 +145,13 @@ export default function PostsModeration() {
             <table className="w-full min-w-[860px] text-left text-sm">
               <thead className="bg-base-200 text-[11px] tracking-[0.14em] text-base-content/70 uppercase">
                 <tr>
-                  <th className="px-4 py-4 font-semibold">Publicación</th>
-                  <th className="px-4 py-4 font-semibold">Autor</th>
-                  <th className="px-4 py-4 font-semibold">Grupo / vehículo</th>
-                  <th className="px-4 py-4 font-semibold">Fecha</th>
+                  <th className="px-4 py-4 font-semibold">Post</th>
+                  <th className="px-4 py-4 font-semibold">Author</th>
+                  <th className="px-4 py-4 font-semibold">Group / vehicle</th>
+                  <th className="px-4 py-4 font-semibold">Date</th>
                   <th className="px-4 py-4 font-semibold">Likes</th>
-                  <th className="px-4 py-4 font-semibold">Coment.</th>
-                  <th className="px-4 py-4 text-right font-semibold">Acciones</th>
+                  <th className="px-4 py-4 font-semibold">Comments</th>
+                  <th className="px-4 py-4 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -173,7 +173,7 @@ export default function PostsModeration() {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="text-xs text-base-content/70">
-              Página {currentPage} de {totalPages}
+              Page {currentPage} of {totalPages}
             </p>
             <NumberedPagination page={currentPage} totalPages={totalPages} onChange={setPage} />
           </div>
