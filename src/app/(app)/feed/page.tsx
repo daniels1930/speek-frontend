@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
-import { Button, Pagination } from "@/components";
+import { Alert, Button, Pagination } from "@/components";
 import {
   FeedList,
   LikeButton,
@@ -72,7 +72,7 @@ export default function FeedPage() {
           />
 
           {error && posts.length > 0 && (
-            <p className="text-center text-error">{error}</p>
+            <Alert type="error">{error}</Alert>
           )}
 
           {meta && (

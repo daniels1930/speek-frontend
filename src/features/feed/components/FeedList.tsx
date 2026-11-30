@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { EmptyState, ErrorState } from "@/components";
 import type { BuildSummary, Post, VehicleSummary } from "../types";
 import BuildCard from "./BuildCard";
 import PostCard from "./PostCard";
@@ -53,9 +54,7 @@ export function FeedList({
 
   if (error) {
     return (
-      <div role="alert" className="alert alert-error">
-        <span>{error}</span>
-      </div>
+      <ErrorState message={error} />
     );
   }
 
@@ -110,9 +109,10 @@ export function FeedList({
   // Por defecto: lista de Posts (una columna)
   if (posts.length === 0) {
     return (
-      <p className="py-16 text-center text-sm opacity-60">
-        No posts yet.
-      </p>
+      <EmptyState
+        title="No posts yet"
+        description="Community posts will appear here when they are available."
+      />
     );
   }
 
