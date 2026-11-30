@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId } from "react";
+import { useEffect, useId, type ReactNode } from "react";
 import { Trash2, TriangleAlert } from "lucide-react";
 import Button from "./button";
 
@@ -9,6 +9,8 @@ type ConfirmModalProps = {
   title: string;
   message: string;
   confirmLabel?: string;
+  /** Ícono del círculo rojo (por defecto, el triángulo de alerta) */
+  icon?: ReactNode;
   /** Muestra el spinner mientras corre la acción */
   isLoading?: boolean;
   onConfirm: () => void;
@@ -21,6 +23,7 @@ export function ConfirmModal({
   title,
   message,
   confirmLabel = "Delete",
+  icon,
   isLoading = false,
   onConfirm,
   onCancel,
@@ -54,7 +57,7 @@ export function ConfirmModal({
       >
         <div className="flex flex-col items-start gap-3 p-6">
           <span className="flex rounded-full bg-error p-3 text-error-content">
-            <TriangleAlert className="size-6" strokeWidth={2} aria-hidden="true" />
+            {icon ?? <TriangleAlert className="size-6" strokeWidth={2} aria-hidden="true" />}
           </span>
           <h2 id={titleId} className="font-display text-2xl leading-[30px] font-semibold">
             {title}

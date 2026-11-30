@@ -37,7 +37,9 @@ export interface VehiclePayload {
   photo?: string;
 }
 
-export type VehicleFormErrors = Partial<Record<keyof VehicleFormValues, string>>;
+export type VehicleFormErrors = Partial<
+  Record<keyof VehicleFormValues, string>
+>;
 
 // Mismos límites que el DTO del backend
 export const NAME_MAX = 80;
@@ -51,7 +53,8 @@ export const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 
 // Revisa la foto antes de subirla; devuelve el error o null si está bien
 export function checkImage(file: File): string | null {
-  if (!IMAGE_TYPES.includes(file.type)) return "The image must be JPG, PNG or WebP";
+  if (!IMAGE_TYPES.includes(file.type))
+    return "The image must be JPG, PNG or WebP";
   if (file.size > IMAGE_MAX_BYTES) return "The image cannot exceed 10 MB";
   return null;
 }
@@ -107,7 +110,10 @@ export const EMPTY_VEHICLE_FORM: VehicleFormValues = {
 };
 
 // Un vehículo guardado → valores del formulario (para Edit vehicle)
-export function vehicleToForm(vehicle: GarageVehicle, gallery: string[] = []): VehicleFormValues {
+export function vehicleToForm(
+  vehicle: GarageVehicle,
+  gallery: string[] = [],
+): VehicleFormValues {
   return {
     type: vehicle.type,
     name: vehicle.name ?? "",
@@ -137,25 +143,31 @@ function isUrl(value: string) {
 }
 
 // Las mismas reglas del CreateCarDto, con sus mismos mensajes
-export function validateVehicleForm(values: VehicleFormValues): VehicleFormErrors {
+export function validateVehicleForm(
+  values: VehicleFormValues,
+): VehicleFormErrors {
   const errors: VehicleFormErrors = {};
   const name = values.name.trim();
 
   if (!name) errors.name = "The vehicle name is required";
-  else if (name.length > NAME_MAX) errors.name = `The vehicle name cannot exceed ${NAME_MAX} characters`;
+  else if (name.length > NAME_MAX)
+    errors.name = `The vehicle name cannot exceed ${NAME_MAX} characters`;
 
   if (!values.brand.trim()) errors.brand = "The brand is required";
   if (!values.model.trim()) errors.model = "The model is required";
 
   if (values.year) {
     const year = Number(values.year);
-    if (!Number.isInteger(year) || year < 1886) errors.year = "The year is not valid";
-    else if (year > MAX_YEAR) errors.year = "The year cannot be later than next year";
+    if (!Number.isInteger(year) || year < 1886)
+      errors.year = "The year is not valid";
+    else if (year > MAX_YEAR)
+      errors.year = "The year cannot be later than next year";
   }
 
   if (values.kilometraje) {
     const km = Number(values.kilometraje);
-    if (!Number.isInteger(km)) errors.kilometraje = "The mileage must be an integer";
+    if (!Number.isInteger(km))
+      errors.kilometraje = "The mileage must be an integer";
     else if (km < 0) errors.kilometraje = "The mileage cannot be negative";
   }
 
@@ -163,7 +175,8 @@ export function validateVehicleForm(values: VehicleFormValues): VehicleFormError
     errors.description = `The description cannot exceed ${DESCRIPTION_MAX} characters`;
   }
 
-  if (values.photo && !isUrl(values.photo)) errors.photo = "The main photo is not valid";
+  if (values.photo && !isUrl(values.photo))
+    errors.photo = "The main photo is not valid";
 
   return errors;
 }
@@ -184,10 +197,38 @@ export function formToPayload(values: VehicleFormValues): VehiclePayload {
     motor: text(values.motor),
     potence: text(values.potence),
     transmission: text(values.transmission),
-    traction: text(values.traction),
+    // La tracción solo aplica a carros (el backend rechaza una moto con tracción)
+    traction: values.type === "moto" ? undefined : text(values.traction),
     kilometraje: number(values.kilometraje),
     description: text(values.description),
     photo: text(values.photo),
   };
 }
 
+// Para Edit vehicle: lo que se dejó vacío se manda como null para que el backend lo borre
+// (con undefined el PATCH lo dejaría como estaba)
+export type VehicleUpdatePayload = {
+  [K in keyof VehiclePayload]-?: VehiclePayload[K] | null;
+};
+
+export function formToUpdatePayload(
+  values: VehicleFormValues,
+): VehicleUpdatePayload {
+  const payload = formToPayload(values);
+  return {
+    type: payload.type,
+    name: payload.name,
+    brand: payload.brand,
+    model: payload.model,
+    generation: payload.generation ?? null,
+    year: payload.year ?? null,
+    color: payload.color ?? null,
+    motor: payload.motor ?? null,
+    potence: payload.potence ?? null,
+    transmission: payload.transmission ?? null,
+    traction: payload.traction ?? null,
+    kilometraje: payload.kilometraje ?? null,
+    description: payload.description ?? null,
+    photo: payload.photo ?? null,
+  };
+}

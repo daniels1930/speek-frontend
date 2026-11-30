@@ -83,6 +83,13 @@
   --font-display: var(--font-chakra-petch);
 }
 
+/* Figma app/installed: badge verde de las mejoras instaladas */
+@theme {
+  --color-installed: #1ee07a;
+  --color-installed-content: #0a0a0b;
+  --color-planned: #9b7bff;
+}
+
 @layer base {
   h1,
   h2,
@@ -97,6 +104,8 @@
       radial-gradient(700px 600px at 100% -10%, color-mix(in oklab, var(--color-accent) 5%, transparent), transparent 70%);
     background-attachment: fixed;
     background-repeat: no-repeat;
+    /* Las bandas a todo el ancho (perfil del vehículo) no deben crear scroll horizontal */
+    overflow-x: clip;
   }
 
   /* Resplandor rojo en la esquina de tarjetas y barra, como el Figma */

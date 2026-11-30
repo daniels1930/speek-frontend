@@ -1,9 +1,21 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components";
+import { Suspense } from "react";
+import {
+  ShopCatalogSkeleton,
+  ShopCatalogView,
+  type ShopSearchParams,
+} from "@/features/shop";
 
 export const metadata: Metadata = { title: "Shop | Speek" };
 
-// Ruta reservada: Sofía la construye en feature/shop-catalog
-export default function ShopPage() {
-  return <PagePlaceholder title="Shop" owner="Sofía" branch="feature/shop-catalog" />;
+interface ShopPageProps {
+  searchParams: Promise<ShopSearchParams>;
+}
+
+export default function ShopPage({ searchParams }: ShopPageProps) {
+  return (
+    <Suspense fallback={<ShopCatalogSkeleton />}>
+      <ShopCatalogView searchParamsPromise={searchParams} />
+    </Suspense>
+  );
 }
