@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
+import LandingStyles from "./landing/LandingStyles";
 
 const BRANDS = ["Porsche", "BMW", "Ducati", "Audi", "Yamaha", "Ford", "Kawasaki"];
 
@@ -88,11 +89,20 @@ type ReadyCtaProps = {
   action: ReactNode;
 };
 
-// Big closing call to action: READY / TO SHOW (red) / YOURS?
+// Big closing call to action: READY / TO SHOW (red) / YOURS?. The red glow drifts and the glass shapes float behind
 export function ReadyCta({ text, action }: ReadyCtaProps) {
   return (
-    <section className={`${SECTION} relative isolate flex flex-col items-center gap-8 py-24 text-center`}>
-      <span aria-hidden className="absolute inset-x-0 top-1/4 -z-10 mx-auto h-[420px] max-w-[900px] rounded-full bg-primary/25 blur-[120px]" />
+    <section className={`${SECTION} relative isolate flex flex-col items-center gap-8 overflow-hidden py-24 text-center`}>
+      <LandingStyles />
+      <span aria-hidden className="speek-drift absolute inset-x-0 top-1/4 -z-10 mx-auto h-[420px] max-w-[900px] rounded-full bg-primary/25 blur-[120px]" />
+      <span
+        aria-hidden
+        className="speek-float absolute top-[30%] left-1/2 -z-10 h-[170px] w-[min(440px,70vw)] rounded-full border border-white/15 bg-linear-to-br from-white/15 via-white/3 to-white/10 backdrop-blur-[2px]"
+      />
+      <span
+        aria-hidden
+        className="speek-float-slow absolute top-[18%] left-[12%] -z-10 hidden size-[110px] rounded-[34px] border border-white/15 bg-linear-to-br from-white/20 via-transparent to-white/10 shadow-[0_20px_40px_rgb(0_0_0/0.5)] backdrop-blur-[3px] lg:block"
+      />
       <h2 className="font-display text-[clamp(56px,10vw,118px)] leading-[0.9] font-bold uppercase italic">
         <span className="block lg:-translate-x-[18%]">Ready</span>
         <span className="block text-primary">To show</span>
@@ -109,7 +119,7 @@ export function LinkButton({ href, children, variant = "primary" }: { href: stri
   return (
     <Link
       href={href}
-      className={`flex h-14 items-center rounded-field px-6 text-[15px] font-semibold transition active:scale-[0.98] lg:h-16 ${
+      className={`speek-glow flex h-14 items-center rounded-field px-6 text-[15px] font-semibold transition active:scale-[0.98] lg:h-16 ${
         variant === "primary"
           ? "bg-base-content text-base-100 hover:bg-base-content/85"
           : "bg-base-200/80 text-base-content backdrop-blur hover:bg-base-300"
