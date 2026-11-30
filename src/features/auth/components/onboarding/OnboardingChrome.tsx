@@ -131,7 +131,7 @@ export function PrimaryAction({
       onClick={onClick}
       disabled={isLoading}
       aria-busy={isLoading}
-      className="flex h-14 cursor-pointer items-center gap-2 rounded-full bg-base-content px-7 text-[15px] font-semibold text-base-100 hover:bg-base-content/85 active:scale-[0.98] disabled:cursor-wait lg:h-16"
+      className="onb-glow flex h-14 cursor-pointer items-center gap-2 rounded-full bg-base-content px-7 text-[15px] font-semibold text-base-100 hover:bg-base-content/85 active:scale-[0.98] disabled:cursor-wait lg:h-16"
     >
       {isLoading && <span className="loading loading-spinner loading-sm" />}
       {children}
@@ -149,6 +149,20 @@ export function SecondaryAction({ children, onClick }: { children: ReactNode; on
     >
       {children}
       <ArrowRight aria-hidden size={14} />
+    </button>
+  );
+}
+
+/** Frosted glass pill with an arrow, used next to the white button on the last step */
+export function GlassAction({ children, onClick }: { children: ReactNode; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="onb-glow flex h-14 cursor-pointer items-center gap-2.5 rounded-full border border-white/18 bg-white/8 px-7 text-[15px] font-semibold text-base-content backdrop-blur-md transition hover:bg-white/14 active:scale-[0.98] lg:h-[60px]"
+    >
+      {children}
+      <ArrowRight aria-hidden size={16} />
     </button>
   );
 }
