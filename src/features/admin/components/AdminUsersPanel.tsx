@@ -15,14 +15,14 @@ import UserActionsMenu from "./UserActionsMenu";
 const PAGE_SIZE = 6;
 const SEARCH_DELAY_MS = 350;
 
-const dateFormat = new Intl.DateTimeFormat("es-CO", { day: "2-digit", month: "short", year: "numeric" });
+const dateFormat = new Intl.DateTimeFormat("en-US", { day: "2-digit", month: "short", year: "numeric" });
 
-// Result banner texts (Figma "Usuarios · Resultado")
+// Result banner texts (Figma "Users · Result")
 const RESULT_TEXT: Record<UserAction, (handle: string) => string> = {
-  suspend: (handle) => `${handle} se ha suspendido.`,
-  reactivate: (handle) => `${handle} se ha reactivado.`,
-  role: (handle) => `El rol de ${handle} se ha actualizado.`,
-  delete: (handle) => `La cuenta de ${handle} se ha eliminado.`,
+  suspend: (handle) => `${handle} has been suspended.`,
+  reactivate: (handle) => `${handle} has been reactivated.`,
+  role: (handle) => `${handle}'s role has been updated.`,
+  delete: (handle) => `${handle}'s account has been deleted.`,
 };
 
 // Figma "Administración de usuarios": search, filters, table (desktop) / cards (mobile), menu and modals
@@ -56,7 +56,7 @@ export default function AdminUsersPanel() {
       setUsers(await adminUsersService.list(debouncedSearch, status));
       setLoadState("ready");
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : "No se pudieron cargar los usuarios.");
+      setLoadError(err instanceof Error ? err.message : "Could not load the users.");
       setLoadState("error");
     }
   }, [debouncedSearch, status]);
@@ -97,7 +97,7 @@ export default function AdminUsersPanel() {
       setResult(RESULT_TEXT[action](`@${user.username}`));
       setPending(null);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "No se pudo completar la acción.", "error");
+      showToast(err instanceof Error ? err.message : "Could not complete the action.", "error");
     } finally {
       setIsRunning(false);
     }
@@ -115,13 +115,13 @@ export default function AdminUsersPanel() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
         <span className="h-1 w-14 bg-primary" />
-        <h1 className="font-display text-4xl font-bold uppercase italic lg:text-6xl">Administración de usuarios</h1>
-        <p className="text-base text-base-content/70">Gestiona el acceso, los roles y las cuentas de la comunidad.</p>
+        <h1 className="font-display text-4xl font-bold uppercase italic lg:text-6xl">User management</h1>
+        <p className="text-base text-base-content/70">Manage access, roles and accounts in the community.</p>
       </header>
 
       <div className="flex flex-col gap-3">
         <label htmlFor="admin-user-search" className="text-[11px] font-semibold tracking-[0.14em] uppercase">
-          Buscar usuarios
+          Search users
         </label>
         <div className="flex h-13 items-center gap-3 rounded-field border border-base-300 bg-base-200 px-4 focus-within:border-primary">
           <Search aria-hidden size={18} className="text-base-content/60" />
@@ -133,13 +133,13 @@ export default function AdminUsersPanel() {
               setSearch(event.target.value);
               setPage(1);
             }}
-            placeholder="Nombre, username o email"
+            placeholder="Name, username or email"
             className="grow bg-transparent outline-none placeholder:text-base-content/50"
           />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <select
-            aria-label="Filtrar por estado"
+            aria-label="Filter by status"
             value={status}
             onChange={(event) => {
               setStatus(event.target.value as AccountStatus | "");
@@ -147,13 +147,13 @@ export default function AdminUsersPanel() {
             }}
             className={selectClass}
           >
-            <option value="">Estado: todos</option>
-            <option value="active">Estado: activo</option>
-            <option value="suspended">Estado: suspendido</option>
-            <option value="closed">Estado: cerrada</option>
+            <option value="">Status: all</option>
+            <option value="active">Status: active</option>
+            <option value="suspended">Status: suspended</option>
+            <option value="closed">Status: closed</option>
           </select>
           <select
-            aria-label="Filtrar por rol"
+            aria-label="Filter by role"
             value={role}
             onChange={(event) => {
               setRole(event.target.value);
@@ -161,34 +161,34 @@ export default function AdminUsersPanel() {
             }}
             className={selectClass}
           >
-            <option value="">Rol: todos</option>
-            <option value="user">Rol: usuario</option>
-            <option value="admin">Rol: administrador</option>
+            <option value="">Role: all</option>
+            <option value="user">Role: user</option>
+            <option value="admin">Role: admin</option>
           </select>
         </div>
       </div>
 
       <div className="flex items-center justify-between text-sm">
         <span className="font-semibold">
-          {filtered.length} {filtered.length === 1 ? "usuario" : "usuarios"}
+          {filtered.length} {filtered.length === 1 ? "user" : "users"}
         </span>
-        <span className="text-xs text-base-content/60">Más recientes primero</span>
+        <span className="text-xs text-base-content/60">Newest first</span>
       </div>
 
       {result && (
         <div role="status" className="flex w-full max-w-lg items-center gap-3 rounded-box border border-white/10 bg-base-200 p-3 shadow-lg">
           <CircleCheck aria-hidden size={22} className="shrink-0 rounded-md bg-success p-0.5 text-success-content" />
           <span className="flex-1 text-sm">{result}</span>
-          <button type="button" aria-label="Cerrar aviso" onClick={() => setResult(null)} className="cursor-pointer p-1 hover:opacity-70">
+          <button type="button" aria-label="Close message" onClick={() => setResult(null)} className="cursor-pointer p-1 hover:opacity-70">
             <X aria-hidden size={16} />
           </button>
         </div>
       )}
 
-      {loadState === "loading" && <LoadingState label="Cargando usuarios…" />}
+      {loadState === "loading" && <LoadingState label="Loading users…" />}
       {loadState === "error" && <ErrorState message={loadError} onRetry={load} />}
       {loadState === "ready" && filtered.length === 0 && (
-        <EmptyState title="Sin resultados" description="Ningún usuario coincide con la búsqueda o los filtros. Prueba con otros." />
+        <EmptyState title="No results" description="No users match your search or filters. Try different ones." />
       )}
 
       {loadState === "ready" && filtered.length > 0 && (
@@ -198,12 +198,12 @@ export default function AdminUsersPanel() {
             <table className="w-full text-left text-sm">
               <thead className="bg-base-200 text-[11px] tracking-[0.14em] text-base-content/70 uppercase">
                 <tr>
-                  <th className="px-4 py-4 font-semibold">Usuario</th>
+                  <th className="px-4 py-4 font-semibold">User</th>
                   <th className="px-4 py-4 font-semibold">Email</th>
-                  <th className="px-4 py-4 font-semibold">Rol</th>
-                  <th className="px-4 py-4 font-semibold">Estado</th>
-                  <th className="px-4 py-4 font-semibold">Registro</th>
-                  <th className="px-4 py-4 font-semibold">Acciones</th>
+                  <th className="px-4 py-4 font-semibold">Role</th>
+                  <th className="px-4 py-4 font-semibold">Status</th>
+                  <th className="px-4 py-4 font-semibold">Joined</th>
+                  <th className="px-4 py-4 font-semibold">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -217,7 +217,7 @@ export default function AdminUsersPanel() {
                           <div className="flex flex-col">
                             <span className="font-semibold">
                               {user.name}
-                              {isSelf && " (tú)"}
+                              {isSelf && " (you)"}
                             </span>
                             <span className="text-xs text-base-content/60">@{user.username}</span>
                           </div>
@@ -252,7 +252,7 @@ export default function AdminUsersPanel() {
                     <div className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate font-semibold">
                         {user.name}
-                        {isSelf && " (tú)"}
+                        {isSelf && " (you)"}
                       </span>
                       <span className="truncate text-xs text-base-content/60">@{user.username}</span>
                     </div>
@@ -271,15 +271,15 @@ export default function AdminUsersPanel() {
 
           <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="text-xs text-base-content/70">
-              Mostrando {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, filtered.length)} de {filtered.length}{" "}
-              usuarios · {PAGE_SIZE} por página
+              Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, filtered.length)} of {filtered.length}{" "}
+              users · {PAGE_SIZE} per page
             </p>
             <NumberedPagination page={currentPage} totalPages={totalPages} onChange={setPage} />
           </div>
         </>
       )}
 
-      <p className="text-xs text-base-content/60">Solo administradores. Un usuario sin rol de administrador ve la página 403.</p>
+      <p className="text-xs text-base-content/60">Admins only. A user without the admin role sees the 403 page.</p>
 
       <UserActionModal
         key={pending ? `${pending.action}-${pending.user.id}` : "closed"}
