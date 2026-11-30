@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { Car, Compass, Motorbike, Plus, ShoppingBag, Wrench } from "lucide-react";
+import { Car, Compass, Motorbike } from "lucide-react";
 import { AlertIcon } from "@/components/icons";
 
 export type RideChoice = "car" | "motorbike" | "none";
@@ -183,32 +183,51 @@ export function RideStep({ choice, onChoose, error }: RideStepProps) {
 
 // ---------------------------------------------------------------- 04 · Ready
 
-function Feature({ preview, title, text }: { preview: ReactNode; title: string; text: string }) {
+const READY_FEATURES = {
+  vehicle: [
+    { title: "Your garage", text: "Your first vehicle is parked and ready for photos." },
+    { title: "Log every mod", text: "Parts, dates and photos, step by step." },
+    { title: "Follow riders", text: "See builds from people who ride like you." },
+    { title: "Find parts", text: "Shop the parts other builds use." },
+  ],
+  none: [
+    { title: "Your garage, later", text: "Add a car or motorbike whenever you want." },
+    { title: "Log every mod", text: "Parts, dates and photos, step by step." },
+    { title: "Follow riders", text: "See builds from people who ride like you." },
+    { title: "Find parts", text: "Shop the parts other builds use." },
+  ],
+};
+
+// Glass shapes and a red arc that float behind the buttons (same idea as "Ready to show yours" on the landing)
+function FloatingGlass() {
+  const glass = "absolute border border-white/15 bg-linear-to-br from-white/20 via-white/[0.03] to-white/10 shadow-[0_20px_40px_rgb(0_0_0/0.5)] backdrop-blur-[4px]";
   return (
-    <div className="flex flex-col items-start gap-3 p-6 lg:p-8">
-      {preview}
-      <h2 className="mt-2 text-lg font-semibold">{title}</h2>
-      <p className="text-sm text-base-content/60">{text}</p>
+    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+      <span className="onb-drift absolute top-[58%] left-1/2 h-[440px] w-[min(980px,120%)] -translate-x-1/2 rounded-[50%] border-2 border-white/10 bg-[radial-gradient(closest-side,rgb(232_0_28/0.32),transparent)]" />
+      <span className={`onb-float absolute top-[62%] left-[58%] h-[150px] w-[min(380px,60vw)] rounded-full ${glass}`} />
+      <span className={`onb-float-slow absolute top-[2%] left-[6%] hidden size-[120px] rounded-[36px] lg:block ${glass}`} />
+      <span className={`onb-float absolute top-[52%] right-[2%] hidden size-20 rounded-[26px] [animation-delay:-2s] lg:block ${glass}`} />
     </div>
   );
 }
 
-function Chip({ icon, children }: { icon: ReactNode; children: ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-base-200 px-3 py-2 text-[11px] font-semibold tracking-[0.1em] uppercase">
-      {icon}
-      {children}
-    </span>
-  );
-}
-
-export function ReadyStep({ choice }: { choice: RideChoice }) {
+export function ReadyStep({ choice, actions }: { choice: RideChoice; actions: ReactNode }) {
   const hasVehicle = choice !== "none";
-  const vehicleLabel = choice === "motorbike" ? "Your motorbike" : "Your car";
+  const features = READY_FEATURES[hasVehicle ? "vehicle" : "none"];
 
   return (
-    <div className="grid items-center gap-10 lg:grid-cols-[1fr_760px]">
-      <div className="flex flex-col gap-6">
+    <div className="grid items-center gap-14 lg:grid-cols-[1fr_400px] lg:gap-10">
+      {/* Big faint SPEEK standing on the left edge */}
+      <p
+        aria-hidden
+        className="pointer-events-none fixed bottom-24 left-6 hidden origin-bottom-left -rotate-90 translate-x-[0.9em] font-display text-[190px] leading-none font-semibold tracking-[0.2em] text-base-content/[0.06] lg:block"
+      >
+        SPEEK
+      </p>
+
+      {/* Centre: title, text and the glass panel with the buttons */}
+      <div className="relative isolate flex flex-col items-center gap-6 py-10 text-center">
+        <FloatingGlass />
         {hasVehicle ? (
           <h1 className={`${DISPLAY} text-[clamp(48px,6vw,88px)]`}>
             Your garage
@@ -225,67 +244,23 @@ export function ReadyStep({ choice }: { choice: RideChoice }) {
             ? "Add photos, specs and every mod. Your profile is live."
             : "Look around, follow people and join groups. Add a vehicle any time."}
         </p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3 rounded-[36px] border border-white/14 bg-[linear-gradient(rgb(255_255_255/0.06),rgb(255_255_255/0.06)),rgb(15_15_20/0.28)] p-3 backdrop-blur-[24px] sm:rounded-full">
+          {actions}
+        </div>
       </div>
 
-      {/* 2 x 2 grid split by thin lines */}
-      <div className="grid sm:grid-cols-2 [&>*]:border-white/10 sm:[&>*:nth-child(-n+2)]:border-b sm:[&>*:nth-child(odd)]:border-r">
-        {hasVehicle ? (
-          <Feature
-            title="Your garage"
-            text="Your first vehicle has a spot and is ready for photos."
-            preview={
-              <span className="flex items-center gap-3 rounded-box border border-white/12 bg-base-200 p-2 pr-5">
-                <Image
-                  src={choice === "motorbike" ? "/images/onboarding/motorbike.jpg" : "/images/onboarding/car.jpg"}
-                  alt=""
-                  width={120}
-                  height={72}
-                  className="h-14 w-24 rounded-[10px] object-cover"
-                />
-                <span className="flex flex-col">
-                  <span className="text-xs font-semibold tracking-[0.1em] uppercase">{vehicleLabel}</span>
-                  <span className="text-xs text-base-content/60">0 mods</span>
-                </span>
-              </span>
-            }
-          />
-        ) : (
-          <Feature
-            title="Your garage, later"
-            text="Add a car or motorbike whenever you want."
-            preview={
-              <span className="inline-flex items-center gap-3 rounded-box border border-dashed border-white/25 bg-base-200 px-4 py-4 text-[11px] font-semibold tracking-[0.1em] uppercase">
-                <Plus aria-hidden size={16} />
-                Add your first vehicle
-              </span>
-            }
-          />
-        )}
-        <Feature
-          title="Log every mod"
-          text="Parts, dates and photos, step by step."
-          preview={<Chip icon={<Wrench aria-hidden size={14} />}>Exhaust · Installed</Chip>}
-        />
-        <Feature
-          title="Follow riders"
-          text="See builds from people who ride like you."
-          preview={
-            <span className="flex items-center gap-2 rounded-full border border-white/15 bg-base-200 py-1.5 pr-3 pl-1.5">
-              <span className="flex -space-x-2">
-                {RIDERS.map((src) => (
-                  <Image key={src} src={src} alt="" width={32} height={32} className="size-8 rounded-full border-2 border-base-200 object-cover" />
-                ))}
-              </span>
-              <span className="text-xs font-semibold">+2.4K</span>
+      {/* Right: numbered list split by thin lines */}
+      <ol className="flex flex-col">
+        {features.map((feature, index) => (
+          <li key={feature.title} className={`flex flex-col gap-2 py-7 ${index > 0 ? "border-t border-white/10" : ""}`}>
+            <span className={`font-display text-sm font-medium tracking-[0.1em] ${index === 0 ? "text-primary" : "text-base-content/60"}`}>
+              {String(index + 1).padStart(2, "0")}
             </span>
-          }
-        />
-        <Feature
-          title="Find parts"
-          text="Shop the parts other builds use."
-          preview={<Chip icon={<ShoppingBag aria-hidden size={14} />}>Coilovers · from $890</Chip>}
-        />
-      </div>
+            <h2 className="text-xl font-semibold">{feature.title}</h2>
+            <p className="text-sm text-base-content/60">{feature.text}</p>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

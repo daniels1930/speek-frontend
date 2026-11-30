@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { selectUpdateUser, selectUser, useSessionStore } from "@/shared/store/session.store";
 import { useToastStore } from "@/shared/store/toast.store";
 import { authService } from "../../services/auth.service";
-import OnboardingChrome, { PrimaryAction, SecondaryAction } from "./OnboardingChrome";
+import OnboardingChrome, { GlassAction, PrimaryAction, SecondaryAction } from "./OnboardingChrome";
 import { IntroStep, ReadyStep, RideStep, WelcomeStep, type RideChoice } from "./OnboardingSteps";
 
 const INTRO_DURATION_MS = 2400;
@@ -82,20 +82,21 @@ export default function OnboardingFlow() {
         </PrimaryAction>
       </>
     );
-  } else if (step === 3 && choice) {
-    actions =
-      choice === "none" ? (
-        <>
-          <SecondaryAction onClick={() => router.push("/garage/new")}>Add a vehicle</SecondaryAction>
-          <PrimaryAction onClick={() => router.replace("/feed")}>Explore the community</PrimaryAction>
-        </>
-      ) : (
-        <>
-          <SecondaryAction onClick={() => router.push("/garage/new")}>Add your vehicle</SecondaryAction>
-          <PrimaryAction onClick={() => router.replace("/garage")}>Go to my garage</PrimaryAction>
-        </>
-      );
   }
+
+  // Last step: the buttons live in the glass panel in the middle of the screen, not in the bottom bar
+  const readyActions =
+    choice === "none" ? (
+      <>
+        <GlassAction onClick={() => router.push("/garage/new")}>Add a vehicle</GlassAction>
+        <PrimaryAction onClick={() => router.replace("/feed")}>Explore the community</PrimaryAction>
+      </>
+    ) : (
+      <>
+        <GlassAction onClick={() => router.push("/garage/new")}>Add your vehicle</GlassAction>
+        <PrimaryAction onClick={() => router.replace("/garage")}>Go to my garage</PrimaryAction>
+      </>
+    );
 
   return (
     <>
@@ -115,7 +116,7 @@ export default function OnboardingFlow() {
               }}
             />
           )}
-          {step === 3 && choice && <ReadyStep choice={choice} />}
+          {step === 3 && choice && <ReadyStep choice={choice} actions={readyActions} />}
         </div>
       </OnboardingChrome>
     </>
@@ -134,7 +135,25 @@ function OnboardingAnimations() {
         .onboarding-logo { animation: onb-drive 900ms cubic-bezier(.2,.8,.2,1) both; }
         .onboarding-lines { animation: onb-lines 900ms ease-out both; }
         .onboarding-swirl { animation: onb-spin 40s linear infinite; }
+        .onb-glow::after { animation: onb-glow-spin 2.8s linear infinite; }
+        .onb-drift { animation: onb-drift 9s ease-in-out infinite alternate; }
+        .onb-float { animation: onb-float 6s ease-in-out infinite alternate; }
+        .onb-float-slow { animation: onb-float 8s ease-in-out -3s infinite alternate-reverse; }
       }
+      /* "Let me glow": a light that travels around the button border on hover */
+      @property --onb-glow-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+      .onb-glow { position: relative; isolation: isolate; }
+      .onb-glow::after {
+        content: ""; position: absolute; inset: 0; padding: 1.5px; border-radius: inherit; pointer-events: none;
+        background: conic-gradient(from var(--onb-glow-angle), transparent 0 62%, rgb(255 255 255 / 0.9) 74%, #e8001c 84%, transparent 94%);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor; mask-composite: exclude;
+        opacity: 0; transition: opacity 0.35s ease;
+      }
+      .onb-glow:hover::after, .onb-glow:focus-visible::after { opacity: 1; }
+      @keyframes onb-glow-spin { to { --onb-glow-angle: 360deg; } }
+      @keyframes onb-drift { 0% { transform: translate(-4%, 0) scale(1) } 50% { transform: translate(4%, -5%) scale(1.08) } 100% { transform: translate(0, 4%) scale(0.96) } }
+      @keyframes onb-float { from { transform: translate3d(0, 0, 0) rotate(-4deg) } to { transform: translate3d(22px, -20px, 0) rotate(3deg) } }
       @keyframes onb-fade { from { opacity: 0 } to { opacity: 1 } }
       @keyframes onb-slide { from { opacity: 0; transform: translateX(-60px) } to { opacity: 1; transform: none } }
       @keyframes onb-pop { from { opacity: 0; transform: scale(.4) } to { opacity: 1; transform: none } }
