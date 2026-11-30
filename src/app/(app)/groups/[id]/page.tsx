@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components";
+import GroupDetailView from "@/features/groups/components/GroupDetailView";
 
 export const metadata: Metadata = { title: "Group | Speek" };
 
-// Ruta reservada: Diana la construye en feature/groups
-export default function GroupPage() {
-  return <PagePlaceholder title="Group" owner="Diana" branch="feature/groups" />;
+// La ruta privada depende de la sesión del usuario.
+export const instant = false;
+
+export default async function GroupPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  return <GroupDetailView groupId={id} />;
 }
