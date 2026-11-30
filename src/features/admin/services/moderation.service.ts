@@ -2,16 +2,22 @@ import { api } from "@/shared/lib/api";
 import type { PaginatedResponse } from "@/shared/types/pagination";
 import type { ModerationComment, ModerationPost } from "../moderation-types";
 
-// Enough for the admin list in one request; search and pages then run in the browser
-const ALL_POSTS = 100;
+// The backend serves the feed in pages of at most 50; the admin list reads them all, then search and pages run in the browser
+const FEED_PAGE_SIZE = 50;
+const MAX_FEED_PAGES = 20;
 
 type RawComment = Omit<ModerationComment, "post"> & { replies?: RawComment[] };
 
 export const moderationService = {
   /** Every post with its likes and comments count (GET /post/feed returns all posts, newest first) */
   async listPosts(): Promise<ModerationPost[]> {
-    const response = await api.get<PaginatedResponse<ModerationPost>>(`/post/feed?page=1&limit=${ALL_POSTS}`);
-    return response.data;
+    const posts: ModerationPost[] = [];
+    for (let page = 1; page <= MAX_FEED_PAGES; page++) {
+      const response = await api.get<PaginatedResponse<ModerationPost>>(`/post/feed?page=${page}&limit=${FEED_PAGE_SIZE}`);
+      posts.push(...response.data);
+      if (!response.meta?.has_next_page) break;
+    }
+    return posts;
   },
 
   getPost(id: string): Promise<ModerationPost> {
