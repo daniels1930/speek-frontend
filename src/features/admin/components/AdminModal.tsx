@@ -24,7 +24,7 @@ const TONES = {
   info: { icon: Info, circle: "bg-info text-info-content", button: "primary" as const },
 };
 
-// Figma "Modales administrativos": icon, title, text, optional content and Cancelar / confirm buttons
+// Figma "Modales administrativos": icon, title, text, optional content and Cancel / confirm buttons
 export default function AdminModal({
   isOpen,
   tone,
@@ -77,7 +77,7 @@ export default function AdminModal({
         </div>
         <div className="flex items-center justify-end gap-3 border-t border-base-300 px-6 py-5">
           <Button variant="ghost" onClick={onCancel} disabled={isLoading}>
-            Cancelar
+            Cancel
           </Button>
           <Button variant={button} onClick={onConfirm} isLoading={isLoading} disabled={confirmDisabled}>
             {!isLoading && confirmIcon}

@@ -25,8 +25,8 @@ export default function NumberedPagination({ page, totalPages, onChange }: Numbe
   const box = "flex size-9 items-center justify-center rounded-field text-sm";
 
   return (
-    <nav aria-label="Paginación" className="flex items-center gap-2">
-      <button type="button" aria-label="Página anterior" disabled={page === 1} onClick={() => onChange(page - 1)} className={`${box} cursor-pointer hover:bg-base-300 disabled:cursor-not-allowed disabled:opacity-40`}>
+    <nav aria-label="Pagination" className="flex items-center gap-2">
+      <button type="button" aria-label="Previous page" disabled={page === 1} onClick={() => onChange(page - 1)} className={`${box} cursor-pointer hover:bg-base-300 disabled:cursor-not-allowed disabled:opacity-40`}>
         <ChevronLeft aria-hidden size={18} />
       </button>
       {visiblePages(page, totalPages).map((item, index) =>
@@ -46,7 +46,7 @@ export default function NumberedPagination({ page, totalPages, onChange }: Numbe
           </button>
         ),
       )}
-      <button type="button" aria-label="Página siguiente" disabled={page === totalPages} onClick={() => onChange(page + 1)} className={`${box} cursor-pointer hover:bg-base-300 disabled:cursor-not-allowed disabled:opacity-40`}>
+      <button type="button" aria-label="Next page" disabled={page === totalPages} onClick={() => onChange(page + 1)} className={`${box} cursor-pointer hover:bg-base-300 disabled:cursor-not-allowed disabled:opacity-40`}>
         <ChevronRight aria-hidden size={18} />
       </button>
     </nav>
