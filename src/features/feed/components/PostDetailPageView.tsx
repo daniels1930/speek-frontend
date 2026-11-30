@@ -14,6 +14,9 @@ export function PostDetailPageView({ postId }: { postId: string }) {
         <ArrowLeft className="size-4" aria-hidden="true" />
         Back to feed
       </Link>
+      <h1 className="font-display text-3xl font-semibold uppercase">
+        Post detail
+      </h1>
       <PostDetailContent postId={postId} post={null} />
     </div>
   );

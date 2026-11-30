@@ -54,6 +54,7 @@ test.beforeEach(async ({ page }) => {
   await page.route("**/group", (route) => route.fulfill({ json: [] }));
   await page.route("**/notifications", (route) => route.fulfill({ json: [] }));
   await page.route("**/cart/me", (route) => route.fulfill({ json: [] }));
+  await page.route("**/users/me", (route) => route.fulfill({ json: user }));
 });
 
 test("the community feed loads the next page", async ({ page }) => {
@@ -80,6 +81,33 @@ test("the community feed loads the next page", async ({ page }) => {
 
   await expect(page.getByText("Second E2E page post", { exact: true })).toBeVisible();
   await expect(page.getByText("Showing 11 of 11", { exact: true })).toBeVisible();
+});
+
+test("the full post detail page has a level-one heading", async ({ page }) => {
+  const post = makePost("42", "A post detail page");
+
+  await page.route("**/post/42", (route) =>
+    route.fulfill({
+      json: {
+        id: post.id,
+        created_at: post.created_at,
+        description: post.description,
+        user: post.user,
+        car: null,
+        group: null,
+        media: [],
+      },
+    }),
+  );
+  await page.route("**/comments/post/42", (route) =>
+    route.fulfill({ json: [] }),
+  );
+
+  await page.goto("/posts/42");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Post detail" }),
+  ).toBeVisible();
 });
 
 test("a user can like and comment on a post from the feed", async ({ page }) => {
@@ -136,7 +164,7 @@ test("a user can like and comment on a post from the feed", async ({ page }) => 
   await expect(detail.getByRole("button", { name: "Unlike post" })).toHaveText("4");
 
   await detail.getByRole("textbox", { name: "Add a comment" }).fill("Looks great!");
-  await detail.getByRole("button", { name: "Comment" }).click();
+  await detail.getByRole("button", { name: "Send" }).click();
   await expect(detail.getByText("Looks great!", { exact: true })).toBeVisible();
 
   await detail.getByRole("button", { name: "Close dialog" }).click();
