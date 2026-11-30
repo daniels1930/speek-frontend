@@ -1,9 +1,20 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components";
+import { Suspense } from "react";
+import {
+  ProductDetailSkeleton,
+  ProductDetailView,
+} from "@/features/shop";
 
 export const metadata: Metadata = { title: "Product detail | Speek" };
 
-// Ruta reservada: Sofía la construye en feature/shop-catalog
-export default function ProductDetailPage() {
-  return <PagePlaceholder title="Product detail" owner="Sofía" branch="feature/shop-catalog" />;
+interface ProductDetailPageProps {
+  params: Promise<{ id: string }>;
+}
+
+export default function ProductDetailPage({ params }: ProductDetailPageProps) {
+  return (
+    <Suspense fallback={<ProductDetailSkeleton />}>
+      <ProductDetailView paramsPromise={params} />
+    </Suspense>
+  );
 }

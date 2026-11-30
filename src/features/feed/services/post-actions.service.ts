@@ -34,10 +34,15 @@ export const postActionsService = {
     );
   },
 
-  createComment(postId: string, content: string): Promise<PostComment> {
+  createComment(
+    postId: string,
+    content: string,
+    parentCommentId?: string,
+  ): Promise<PostComment> {
     return api.post<PostComment>("/comments", {
       post_id: postId,
       content,
+      ...(parentCommentId ? { parent_comment_id: parentCommentId } : {}),
     });
   },
 

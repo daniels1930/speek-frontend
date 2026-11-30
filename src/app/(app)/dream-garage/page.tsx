@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components";
+import { DreamGarageView } from "@/features/dream-garage";
 
 export const metadata: Metadata = { title: "Dream Garage | Speek" };
 
-// Ruta reservada: Daniels la construye en feature/dream-garage
+// 13 · Dream Garage: los vehículos de la comunidad que guardé
 export default function DreamGaragePage() {
-  return <PagePlaceholder title="Dream Garage" owner="Daniels" branch="feature/dream-garage" />;
+  return <DreamGarageView />;
 }
