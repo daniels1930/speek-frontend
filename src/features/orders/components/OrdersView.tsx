@@ -105,7 +105,7 @@ export default function OrdersView() {
           action={
             <Link
               href="/shop"
-              className="btn h-11 gap-2 rounded-field border-0 bg-primary px-6 font-display text-xs font-bold tracking-wider text-primary-content uppercase shadow-none hover:bg-primary/85"
+              className="btn h-11 gap-2 rounded-field border-0 bg-primary px-6 text-sm font-semibold text-primary-content shadow-none hover:bg-primary/85"
             >
               <ShoppingBag className="size-4" aria-hidden="true" />
               Go to Shop

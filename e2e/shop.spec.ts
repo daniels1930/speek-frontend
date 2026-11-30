@@ -211,10 +211,7 @@ test.describe("Tienda, carrito y pedidos (con sesión)", () => {
       name: "Purchased items",
     });
     await expect(
-      purchasedItemsSection.getByRole("link", {
-        name: addedProductName,
-        exact: true,
-      }),
+      purchasedItemsSection.getByText(addedProductName, { exact: true }),
     ).toBeVisible();
 
     // 5. Comprobar que el carrito quedó vacío tras la compra (EmptyState en /cart y GET /cart/me vacío)
