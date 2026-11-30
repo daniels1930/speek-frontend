@@ -9,10 +9,10 @@ import { SECTION } from "../HomeSections";
 type Box = { title: string; kicker: string; text: string; video?: string; poster: string };
 
 const BOXES: Box[] = [
-  { title: "Your garage", kicker: "01 · Vehicle", text: "Photos, specs and the story of your car or motorbike.", video: "/videos/videobox1.mp4", poster: "/images/landing/videobox1-poster.jpg" },
-  { title: "Every mod", kicker: "02 · Build", text: "Each part, its cost and date on a timeline anyone can follow.", video: "/videos/videobox2.mp4", poster: "/images/landing/videobox2-poster.jpg" },
-  { title: "Riders who get it", kicker: "03 · Community", text: "Follow builds, join groups and talk with people like you.", video: "/videos/videobox3.mp4", poster: "/images/landing/videobox3-poster.jpg" },
-  { title: "Parts for you", kicker: "04 · Shop", text: "Find the parts your next mod needs without leaving Speek.", poster: "/images/landing/panigale-v4.jpg" },
+  { title: "Your garage", kicker: "Vehicle", text: "Photos, specs and the story of your car or motorbike.", video: "/videos/videobox1.mp4", poster: "/images/landing/videobox1-poster.jpg" },
+  { title: "Every mod", kicker: "Build", text: "Each part, its cost and date on a timeline anyone can follow.", video: "/videos/videobox2.mp4", poster: "/images/landing/videobox2-poster.jpg" },
+  { title: "Riders who get it", kicker: "Community", text: "Follow builds, join groups and talk with people like you.", video: "/videos/videobox3.mp4", poster: "/images/landing/videobox3-poster.jpg" },
+  { title: "Parts for you", kicker: "Shop", text: "Find the parts your next mod needs without leaving Speek.", video: "/videos/videobox4.mp4", poster: "/images/landing/videobox4-poster.jpg" },
 ];
 
 // The video plays only while the box is on screen (saves battery), and never for people who ask for less motion
@@ -33,7 +33,7 @@ function BoxVideo({ src, poster }: { src: string; poster: string }) {
   return <video ref={ref} src={src} poster={poster} muted loop playsInline preload="metadata" aria-hidden className="absolute inset-0 size-full object-cover" />;
 }
 
-// Figma Landing v2 · Garage: four tall boxes, the first three play the box videos in a loop.
+// Figma Landing v2 · Garage: four tall boxes that play the box videos in a loop.
 // On hover the border lights up ("Let me glow") and the arrow moves
 export default function GarageBoxes() {
   return (
