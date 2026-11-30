@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Moderate posts | Speek" };
 // PostsModeration reads ?post=ID with useSearchParams, so it goes inside <Suspense>
 export default function ModeratePostsPage() {
   return (
-    <Suspense fallback={<LoadingState label="Cargando…" />}>
+    <Suspense fallback={<LoadingState label="Loading…" />}>
       <PostsModeration />
     </Suspense>
   );

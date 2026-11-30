@@ -5,10 +5,10 @@ import { Info, Trash2 } from "lucide-react";
 import type { AdminUser, UserAction } from "../types";
 import AdminModal from "./AdminModal";
 
-// The backend has two roles; the Figma "Moderador" does not exist there yet
+// The backend has two roles; the Figma "Moderator" does not exist there yet
 const ROLE_OPTIONS = [
-  { value: "user", label: "Usuario", description: "Participa en la comunidad." },
-  { value: "admin", label: "Administrador", description: "Acceso total al panel." },
+  { value: "user", label: "User", description: "Takes part in the community." },
+  { value: "admin", label: "Admin", description: "Full access to the panel." },
 ];
 
 type UserActionModalProps = {
@@ -32,9 +32,9 @@ export default function UserActionModal({ action, user, isLoading, onConfirm, on
       <AdminModal
         isOpen
         tone="warning"
-        title={`Suspender a ${handle}`}
-        description={`${handle} no podrá iniciar sesión ni publicar mientras su cuenta esté suspendida. Puedes reactivarla cuando quieras.`}
-        confirmLabel="Suspender cuenta"
+        title={`Suspend ${handle}`}
+        description={`${handle} will not be able to log in or post while the account is suspended. You can reactivate it any time.`}
+        confirmLabel="Suspend account"
         isLoading={isLoading}
         onConfirm={() => onConfirm("suspend", user)}
         onCancel={onCancel}
@@ -47,9 +47,9 @@ export default function UserActionModal({ action, user, isLoading, onConfirm, on
       <AdminModal
         isOpen
         tone="info"
-        title={`Reactivar a ${handle}`}
-        description={`${handle} podrá volver a iniciar sesión y usar la comunidad con normalidad.`}
-        confirmLabel="Reactivar cuenta"
+        title={`Reactivate ${handle}`}
+        description={`${handle} will be able to log in again and use the community as usual.`}
+        confirmLabel="Reactivate account"
         isLoading={isLoading}
         onConfirm={() => onConfirm("reactivate", user)}
         onCancel={onCancel}
@@ -58,15 +58,15 @@ export default function UserActionModal({ action, user, isLoading, onConfirm, on
   }
 
   if (action === "delete") {
-    // Figma: "Sin coincidencia" keeps the button disabled; "Coincidencia exacta" enables it
+    // Figma: no match keeps the button disabled; an exact match enables it
     const matches = typed.trim() === handle || typed.trim() === user.username;
     return (
       <AdminModal
         isOpen
         tone="danger"
-        title="Eliminar cuenta permanentemente"
-        description={`Esta acción es irreversible. Se eliminarán permanentemente ${handle} y todos sus datos asociados: publicaciones, comentarios, likes y demás actividad.`}
-        confirmLabel="Eliminar definitivamente"
+        title="Delete account permanently"
+        description={`This action cannot be undone. ${handle} and all their data will be permanently deleted: posts, comments, likes and any other activity.`}
+        confirmLabel="Delete permanently"
         confirmIcon={<Trash2 aria-hidden size={16} />}
         confirmDisabled={!matches}
         isLoading={isLoading}
@@ -75,7 +75,7 @@ export default function UserActionModal({ action, user, isLoading, onConfirm, on
       >
         <label className="mt-2 flex flex-col gap-2 text-sm">
           <span>
-            Escribe {handle} <span className="text-error">*</span>
+            Type {handle} <span className="text-error">*</span>
           </span>
           <input
             autoFocus
@@ -88,8 +88,8 @@ export default function UserActionModal({ action, user, isLoading, onConfirm, on
           />
           <span className={`text-xs ${typed.length > 0 && !matches ? "text-error" : "text-base-content/60"}`}>
             {typed.length > 0 && !matches
-              ? "El nombre de usuario no coincide."
-              : "Debes escribir el nombre de usuario exacto para habilitar la eliminación."}
+              ? "The username does not match."
+              : "Type the exact username to enable deletion."}
           </span>
         </label>
       </AdminModal>
@@ -102,15 +102,15 @@ export default function UserActionModal({ action, user, isLoading, onConfirm, on
     <AdminModal
       isOpen
       tone="info"
-      title={`Cambiar rol de ${handle}`}
-      description="Selecciona el nuevo rol para este usuario."
-      confirmLabel="Confirmar"
+      title={`Change ${handle}'s role`}
+      description="Choose the new role for this user."
+      confirmLabel="Confirm"
       confirmDisabled={role === currentRole}
       isLoading={isLoading}
       onConfirm={() => onConfirm("role", user, role)}
       onCancel={onCancel}
     >
-      <div role="radiogroup" aria-label="Rol" className="flex flex-col gap-3">
+      <div role="radiogroup" aria-label="Role" className="flex flex-col gap-3">
         {ROLE_OPTIONS.map((option) => {
           const isSelected = role === option.value;
           return (
@@ -137,8 +137,8 @@ export default function UserActionModal({ action, user, isLoading, onConfirm, on
         <div className="flex gap-3 rounded-box bg-info p-4 text-info-content">
           <Info aria-hidden size={18} className="mt-0.5 shrink-0" />
           <div>
-            <p className="font-semibold">Acceso total</p>
-            <p className="text-sm">Administrador seleccionado. {handle} tendrá acceso completo a este panel.</p>
+            <p className="font-semibold">Full access</p>
+            <p className="text-sm">Admin selected. {handle} will have full access to this panel.</p>
           </div>
         </div>
       )}

@@ -59,7 +59,7 @@ test.describe("Navegación protegida por rol", () => {
 
     // RoleGuard sends users without the admin role to /forbidden (403) and never shows the panel
     await expect(page).toHaveURL(/\/forbidden/);
-    await expect(page.getByText(/403|access denied|sin permisos/i).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Access denied" })).toBeVisible();
   });
 
   test("sin sesión, el panel de administración manda al login", async ({ page }) => {

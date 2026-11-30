@@ -6,7 +6,7 @@ import type { AdminUser, UserAction } from "../types";
 
 type UserActionsMenuProps = {
   user: AdminUser;
-  /** My own account: every action is disabled (Figma "Protección de la propia cuenta") */
+  /** My own account: every action is disabled (Figma "Own account protection") */
   isSelf: boolean;
   onAction: (action: UserAction, user: AdminUser) => void;
 };
@@ -42,17 +42,17 @@ export default function UserActionsMenu({ user, isSelf, onAction }: UserActionsM
   const isSuspended = user.status === "suspended";
   const items: { action: UserAction; label: string; icon: typeof BellOff; danger?: boolean }[] = [
     isSuspended
-      ? { action: "reactivate", label: "Reactivar", icon: RotateCcw }
-      : { action: "suspend", label: "Suspender", icon: BellOff },
-    { action: "role", label: "Cambiar rol", icon: Pencil },
-    { action: "delete", label: "Eliminar", icon: Trash2, danger: true },
+      ? { action: "reactivate", label: "Reactivate", icon: RotateCcw }
+      : { action: "suspend", label: "Suspend", icon: BellOff },
+    { action: "role", label: "Change role", icon: Pencil },
+    { action: "delete", label: "Delete", icon: Trash2, danger: true },
   ];
 
   return (
     <div ref={menuRef} className="relative">
       <button
         type="button"
-        aria-label={`Acciones para @${user.username}`}
+        aria-label={`Actions for @${user.username}`}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-controls={menuId}
@@ -69,7 +69,7 @@ export default function UserActionsMenu({ user, isSelf, onAction }: UserActionsM
           className="absolute top-full right-0 z-30 mt-1 w-64 rounded-box border border-white/12 bg-base-200 p-2 shadow-[0_24px_48px_rgb(0_0_0/0.5)]"
         >
           <p className="px-2 py-1.5 text-[11px] font-semibold tracking-[0.12em] text-base-content/70 uppercase">
-            {isSelf ? `Tu cuenta · @${user.username}` : `@${user.username}`}
+            {isSelf ? `Your account · @${user.username}` : `@${user.username}`}
           </p>
           {items.map((item) => (
             <button
@@ -87,7 +87,7 @@ export default function UserActionsMenu({ user, isSelf, onAction }: UserActionsM
             </button>
           ))}
           {isSelf && (
-            <p className="mt-1 rounded-field bg-base-300 px-3 py-2 text-xs">No puedes realizar esta acción sobre tu propia cuenta</p>
+            <p className="mt-1 rounded-field bg-base-300 px-3 py-2 text-xs">You cannot do this to your own account</p>
           )}
         </div>
       )}

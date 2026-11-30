@@ -12,5 +12,5 @@ export type AdminUser = {
   role: { id: string; role_name: string } | null;
 };
 
-/** Actions of the row menu (Figma: Suspender, Reactivar, Cambiar rol, Eliminar) */
+/** Actions of the row menu (Figma: Suspend, Reactivate, Change role, Delete) */
 export type UserAction = "suspend" | "reactivate" | "role" | "delete";

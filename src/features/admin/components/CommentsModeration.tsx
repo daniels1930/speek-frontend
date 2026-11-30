@@ -18,7 +18,7 @@ import {
 } from "./ModerationParts";
 import NumberedPagination from "./NumberedPagination";
 
-// Figma "Comentarios · Listado": every comment with its post, newest first
+// Figma "Comments · List": every comment with its post, newest first
 export default function CommentsModeration() {
   const showToast = useToastStore((state) => state.show);
   const [comments, setComments] = useState<ModerationComment[]>([]);
@@ -36,7 +36,7 @@ export default function CommentsModeration() {
       setComments(await moderationService.listAllComments());
       setState("ready");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudieron cargar los comentarios.");
+      setError(err instanceof Error ? err.message : "Could not load the comments.");
       setState("error");
     }
   }, []);
@@ -64,10 +64,10 @@ export default function CommentsModeration() {
       await moderationService.deleteComment(toDelete.id);
       // Its replies go away too in the backend
       setComments((current) => current.filter((c) => c.id !== toDelete.id && c.parent_comment_id !== toDelete.id));
-      setResult(`El comentario de @${toDelete.user.username} se ha eliminado.`);
+      setResult(`@${toDelete.user.username}'s comment has been deleted.`);
       setToDelete(null);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "No se pudo eliminar el comentario.", "error");
+      showToast(err instanceof Error ? err.message : "Could not delete the comment.", "error");
     } finally {
       setIsDeleting(false);
     }
@@ -75,7 +75,7 @@ export default function CommentsModeration() {
 
   return (
     <div className="flex flex-col gap-6">
-      <ModerationHeader title="Administración de contenido" active="comments" />
+      <ModerationHeader title="Content moderation" active="comments" />
       <ModerationSearch
         value={query}
         onChange={(value) => {
@@ -84,14 +84,14 @@ export default function CommentsModeration() {
         }}
       />
       <p className="text-sm font-semibold">
-        {filtered.length} {filtered.length === 1 ? "comentario" : "comentarios"}
+        {filtered.length} {filtered.length === 1 ? "comment" : "comments"}
       </p>
       {result && <ResultNotice message={result} onClose={() => setResult(null)} />}
 
-      {state === "loading" && <LoadingState label="Cargando comentarios…" />}
+      {state === "loading" && <LoadingState label="Loading comments…" />}
       {state === "error" && <ErrorState message={error} onRetry={load} />}
       {state === "ready" && filtered.length === 0 && (
-        <EmptyState title="Sin resultados" description={query ? "Ningún comentario coincide con la búsqueda." : "Todavía no hay comentarios."} />
+        <EmptyState title="No results" description={query ? "No comments match your search." : "There are no comments yet."} />
       )}
 
       {state === "ready" && filtered.length > 0 && (
@@ -100,11 +100,11 @@ export default function CommentsModeration() {
             <table className="w-full min-w-[820px] text-left text-sm">
               <thead className="bg-base-200 text-[11px] tracking-[0.14em] text-base-content/70 uppercase">
                 <tr>
-                  <th className="px-4 py-4 font-semibold">Comentario</th>
-                  <th className="px-4 py-4 font-semibold">Autor</th>
-                  <th className="px-4 py-4 font-semibold">Publicación</th>
-                  <th className="px-4 py-4 font-semibold">Fecha</th>
-                  <th className="px-4 py-4 text-right font-semibold">Acciones</th>
+                  <th className="px-4 py-4 font-semibold">Comment</th>
+                  <th className="px-4 py-4 font-semibold">Author</th>
+                  <th className="px-4 py-4 font-semibold">Post</th>
+                  <th className="px-4 py-4 font-semibold">Date</th>
+                  <th className="px-4 py-4 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -128,7 +128,7 @@ export default function CommentsModeration() {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="text-xs text-base-content/70">
-              Página {currentPage} de {totalPages}
+              Page {currentPage} of {totalPages}
             </p>
             <NumberedPagination page={currentPage} totalPages={totalPages} onChange={setPage} />
           </div>
@@ -138,9 +138,9 @@ export default function CommentsModeration() {
       <AdminModal
         isOpen={Boolean(toDelete)}
         tone="danger"
-        title="Eliminar comentario"
-        description={toDelete ? `Se eliminará el comentario de @${toDelete.user.username} y sus respuestas. Esta acción no se puede deshacer.` : ""}
-        confirmLabel="Eliminar comentario"
+        title="Delete comment"
+        description={toDelete ? `@${toDelete.user.username}'s comment and its replies will be deleted. This action cannot be undone.` : ""}
+        confirmLabel="Delete comment"
         confirmIcon={<Trash2 aria-hidden size={16} />}
         isLoading={isDeleting}
         onConfirm={confirmDelete}

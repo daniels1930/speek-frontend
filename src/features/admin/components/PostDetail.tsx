@@ -20,7 +20,7 @@ type PostDetailProps = {
 
 type Loaded = { post: ModerationPost; comments: ModerationComment[] };
 
-// Figma "Publicaciones · Detalle": the post, its photo, its comments and the delete buttons
+// Figma "Posts · Detail": the post, its photo, its comments and the delete buttons
 export default function PostDetail({ postId, onDeleted }: PostDetailProps) {
   const router = useRouter();
   const showToast = useToastStore((state) => state.show);
@@ -38,7 +38,7 @@ export default function PostDetail({ postId, onDeleted }: PostDetailProps) {
     } catch (err) {
       const message = err instanceof Error ? err.message : "";
       if (/not found/i.test(message)) setNotFound(true);
-      else setError(message || "No se pudo cargar la publicación.");
+      else setError(message || "Could not load the post.");
     }
   }, [postId]);
 
@@ -53,7 +53,7 @@ export default function PostDetail({ postId, onDeleted }: PostDetailProps) {
     try {
       if (target.type === "post") {
         await moderationService.deletePost(data.post.id);
-        onDeleted(`La publicación de @${data.post.user.username} se ha eliminado.`);
+        onDeleted(`@${data.post.user.username}'s post has been deleted.`);
         router.push("/admin/posts");
       } else {
         await moderationService.deleteComment(target.comment.id);
@@ -67,11 +67,11 @@ export default function PostDetail({ postId, onDeleted }: PostDetailProps) {
           return true;
         });
         setData({ ...data, comments: remaining });
-        onDeleted(`El comentario de @${target.comment.user.username} se ha eliminado.`);
+        onDeleted(`@${target.comment.user.username}'s comment has been deleted.`);
       }
       setTarget(null);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "No se pudo eliminar.", "error");
+      showToast(err instanceof Error ? err.message : "Could not delete it.", "error");
     } finally {
       setIsDeleting(false);
     }
@@ -79,7 +79,7 @@ export default function PostDetail({ postId, onDeleted }: PostDetailProps) {
 
   const backLink = (
     <Link href="/admin/posts" className="w-fit rounded-field bg-base-200 px-5 py-3 text-sm font-semibold hover:bg-base-300">
-      Volver a publicaciones
+      Back to posts
     </Link>
   );
 
@@ -87,12 +87,12 @@ export default function PostDetail({ postId, onDeleted }: PostDetailProps) {
     return (
       <div className="flex flex-col gap-6">
         {backLink}
-        <EmptyState title="Publicación no encontrada" description="Puede que ya se haya eliminado." />
+        <EmptyState title="Post not found" description="It may have been deleted already." />
       </div>
     );
   }
   if (error) return <ErrorState message={error} onRetry={load} />;
-  if (!data) return <LoadingState label="Cargando publicación…" />;
+  if (!data) return <LoadingState label="Loading post…" />;
 
   const { post, comments } = data;
   const photo = post.media.find((media) => media.media_type === "photo");
@@ -123,19 +123,19 @@ export default function PostDetail({ postId, onDeleted }: PostDetailProps) {
         )}
         {context && <p className="text-sm text-base-content/70">{context}</p>}
         <p className="text-sm">
-          {comments.length} comentarios · {post.media.length} {post.media.length === 1 ? "archivo multimedia" : "archivos multimedia"}
+          {comments.length} {comments.length === 1 ? "comment" : "comments"} · {post.media.length} {post.media.length === 1 ? "media file" : "media files"}
         </p>
         <button
           type="button"
           onClick={() => setTarget({ type: "post" })}
           className="w-fit cursor-pointer rounded-field bg-error px-5 py-3 text-sm font-semibold text-error-content hover:bg-error/85"
         >
-          Eliminar publicación
+          Delete post
         </button>
 
-        <h2 className="mt-2 text-xl font-semibold">Comentarios de la publicación</h2>
+        <h2 className="mt-2 text-xl font-semibold">Post comments</h2>
         {comments.length === 0 ? (
-          <p className="text-sm text-base-content/60">Esta publicación no tiene comentarios.</p>
+          <p className="text-sm text-base-content/60">This post has no comments.</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {comments.map((comment) => (
@@ -152,7 +152,7 @@ export default function PostDetail({ postId, onDeleted }: PostDetailProps) {
                     onClick={() => setTarget({ type: "comment", comment })}
                     className="flex w-fit cursor-pointer items-center gap-1.5 text-xs font-semibold text-error hover:underline"
                   >
-                    <Trash2 aria-hidden size={14} /> Eliminar comentario
+                    <Trash2 aria-hidden size={14} /> Delete comment
                   </button>
                 </div>
               </li>
@@ -164,13 +164,13 @@ export default function PostDetail({ postId, onDeleted }: PostDetailProps) {
       <AdminModal
         isOpen={Boolean(target)}
         tone="danger"
-        title={target?.type === "comment" ? "Eliminar comentario" : "Eliminar publicación"}
+        title={target?.type === "comment" ? "Delete comment" : "Delete post"}
         description={
           target?.type === "comment"
-            ? `Se eliminará el comentario de @${target.comment.user.username} y sus respuestas. Esta acción no se puede deshacer.`
-            : `Se eliminará la publicación de @${post.user.username} con sus fotos, likes y comentarios. Esta acción no se puede deshacer.`
+            ? `@${target.comment.user.username}'s comment and its replies will be deleted. This action cannot be undone.`
+            : `@${post.user.username}'s post will be deleted with its photos, likes and comments. This action cannot be undone.`
         }
-        confirmLabel={target?.type === "comment" ? "Eliminar comentario" : "Eliminar publicación"}
+        confirmLabel={target?.type === "comment" ? "Delete comment" : "Delete post"}
         confirmIcon={<Trash2 aria-hidden size={16} />}
         isLoading={isDeleting}
         onConfirm={confirmDelete}
