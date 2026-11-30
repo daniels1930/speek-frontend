@@ -37,7 +37,7 @@ export default function PopularBuildsList({ initialCards, pageSize }: PopularBui
     <div className="flex flex-col gap-8">
       {/* The Figma bento is for the first 5; the rest go below in a simple grid */}
       <ShowcaseGrid cards={cards.slice(0, pageSize)} layout="builds" />
-      {cards.length > pageSize && <ShowcaseGrid cards={cards.slice(pageSize)} layout="builds" />}
+      {cards.length > pageSize && <ShowcaseGrid cards={cards.slice(pageSize)} layout="builds" fillEmpty={false} />}
 
       <div className="flex flex-col items-center gap-2">
         {hasMore && (

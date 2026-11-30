@@ -1,3 +1,4 @@
+import { fillWithExamples } from "../services/showcase.service";
 import type { ShowcaseCardData } from "../types";
 import ShowcaseCard from "./ShowcaseCard";
 
@@ -5,13 +6,16 @@ type ShowcaseGridProps = {
   cards: ShowcaseCardData[];
   /** featured: big card on the left (Featured vehicles); builds: wide card first (Popular builds) */
   layout: "featured" | "builds";
+  /** First page only: fill the bento with Figma examples when there are fewer than 5 cards */
+  fillEmpty?: boolean;
 };
 
 /**
- * Bento on desktop when there are 5 cards, as in the Figma; any other amount uses a simple grid.
- * Mobile always stacks the cards.
+ * Bento of 5 cards on desktop, as in the Figma. With fewer vehicles the free spots take the Figma example cards;
+ * extra pages of "Load more" (more than 5) use a simple grid. Mobile always stacks the cards.
  */
-export default function ShowcaseGrid({ cards, layout }: ShowcaseGridProps) {
+export default function ShowcaseGrid({ cards: realCards, layout, fillEmpty = true }: ShowcaseGridProps) {
+  const cards = fillEmpty ? fillWithExamples(realCards, layout) : realCards;
   const highlightIndex = layout === "featured" ? 2 : 4;
 
   if (cards.length === 5) {
