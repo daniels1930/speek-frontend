@@ -142,7 +142,7 @@ Usuarios del seed para probar (contraseña `Password123!`): `admin_speek` (admin
 | Administración de usuarios | `/admin/users` | `GET /users`, `PATCH /users/:id/suspend`, `/reactivate`, `/role`, `DELETE /users/:id` | Con `admin_speek`: buscar, filtrar, suspender, reactivar, cambiar rol y eliminar (este último pide escribir el username exacto). En la propia cuenta el menú aparece deshabilitado |
 | Moderar publicaciones | `/admin/posts` | `GET /post/feed`, `GET /post/:id`, `GET /comments/post/:id`, `DELETE /post/:id`, `DELETE /comments/:id` | Buscar, paginar, abrir "Ver detalle" (`?post=ID`) y eliminar la publicación o un comentario con su modal |
 | Moderar comentarios | `/admin/comments` | `GET /post/feed`, `GET /comments/post/:id`, `DELETE /comments/:id` | Lista todos los comentarios con su publicación. Se pueden buscar, paginar y eliminar |
-| 403 | `/forbidden` | — | Con `santi_dream`, abrir `/admin/users` lleva a "Sin permisos" |
+| 403 | `/forbidden` | — | Con `santi_dream`, abrir `/admin/users` lleva a "Access denied" |
 | 404 | cualquier ruta que no existe | — | Abrir `/esta-ruta-no-existe` muestra "Wrong turn." |
 
 Todas las pantallas con datos tienen estado de carga, vacío y error. Los errores se muestran con Alert o Toast, nunca con `window.alert`.
