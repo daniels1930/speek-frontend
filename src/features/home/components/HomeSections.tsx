@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import LandingStyles from "./landing/LandingStyles";
+import Magnetic from "./landing/Magnetic";
 
 const BRANDS = ["Porsche", "BMW", "Ducati", "Audi", "Yamaha", "Ford", "Kawasaki"];
 
@@ -103,14 +104,34 @@ export function ReadyCta({ text, action }: ReadyCtaProps) {
         aria-hidden
         className="speek-float-slow absolute top-[18%] left-[12%] -z-10 hidden size-[110px] rounded-[34px] border border-white/15 bg-linear-to-br from-white/20 via-transparent to-white/10 shadow-[0_20px_40px_rgb(0_0_0/0.5)] backdrop-blur-[3px] lg:block"
       />
-      <h2 className="font-display text-[clamp(56px,10vw,118px)] leading-[0.9] font-bold uppercase italic">
-        <span className="block lg:-translate-x-[18%]">Ready</span>
-        <span className="block text-primary">To show</span>
-        <span className="block lg:translate-x-[22%]">Yours?</span>
+      <h2 aria-label="Ready to show yours?" className="font-display text-[clamp(56px,10vw,118px)] leading-[0.9] font-bold uppercase italic">
+        <LiftLetters text="Ready" className="lg:-translate-x-[18%]" />
+        <LiftLetters text="To show" className="text-primary" />
+        <LiftLetters text="Yours?" className="lg:translate-x-[22%]" />
       </h2>
       <p className="max-w-[520px] text-base text-base-content/75">{text}</p>
-      {action}
+      <Magnetic>{action}</Magnetic>
     </section>
+  );
+}
+
+// Each letter jumps up and tilts when the cursor passes over it, then falls back
+function LiftLetters({ text, className = "" }: { text: string; className?: string }) {
+  return (
+    <span aria-hidden className={`block ${className}`}>
+      {[...text].map((letter, index) =>
+        letter === " " ? (
+          <span key={index}> </span>
+        ) : (
+          <span
+            key={index}
+            className="inline-block transition-transform duration-300 ease-[cubic-bezier(.3,1.6,.5,1)] hover:-translate-y-[0.18em] hover:-rotate-6 motion-reduce:transition-none motion-reduce:hover:transform-none"
+          >
+            {letter}
+          </span>
+        ),
+      )}
+    </span>
   );
 }
 
