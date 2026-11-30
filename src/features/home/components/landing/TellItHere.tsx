@@ -1,10 +1,40 @@
 "use client";
 
-import Image from "next/image";
+import { useEffect, useRef } from "react";
 import { offsetFromCentre, useScrollFrame } from "../../hooks/useScrollFrame";
 
-// Figma Landing v2 · Tell it here: giant translucent STORY letters over the red car (the car shows through them),
+// Figma Landing v2 · Tell it here: giant translucent STORY letters over the car video (the car shows through them),
 // the photo melts into the page with a radial fade and moves a little slower than the scroll (0.85x)
+// story-landing.mp4 in a loop, muted. It plays only while it is on screen and never for people who ask for less motion
+function StoryVideo() {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) video.play().catch(() => undefined);
+      else video.pause();
+    });
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <video
+      ref={ref}
+      src="/videos/story-landing.mp4"
+      poster="/images/landing/story-landing-poster.jpg"
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      aria-label="Porsche 911 GT3 RS in a garage"
+      className="size-full object-cover"
+    />
+  );
+}
+
 export default function TellItHere() {
   const imageRef = useScrollFrame<HTMLDivElement>((_, element) => {
     const box = element.parentElement?.getBoundingClientRect();
@@ -13,13 +43,13 @@ export default function TellItHere() {
 
   return (
     <section className="relative isolate flex min-h-[640px] flex-col items-center justify-end overflow-hidden px-5 pb-16 text-center lg:min-h-[900px] lg:pb-20">
-      <div ref={imageRef} className="speek-fade-radial absolute inset-x-0 top-0 -z-20 mx-auto h-[85%] max-w-[1100px] will-change-transform">
-        <Image src="/images/landing/story-car.jpg" alt="Red sports car in a dark studio" fill sizes="(min-width: 1100px) 1100px, 100vw" className="object-cover" />
+      <div ref={imageRef} className="speek-fade-radial absolute inset-x-0 top-0 -z-20 mx-auto h-[85%] max-w-[760px] will-change-transform">
+        <StoryVideo />
       </div>
 
       <p
         aria-hidden
-        className="absolute inset-x-0 top-[22%] -z-10 bg-linear-to-b from-white/50 via-white/20 to-white/5 bg-clip-text font-display text-[clamp(120px,24vw,380px)] leading-none font-semibold tracking-[0.2em] text-transparent"
+        className="absolute inset-x-0 top-[22%] -z-10 bg-linear-to-b from-white/50 via-white/20 to-white/5 bg-clip-text font-display text-[clamp(104px,21vw,330px)] leading-none font-semibold tracking-[0.2em] text-transparent"
       >
         STORY
       </p>
