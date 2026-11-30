@@ -12,7 +12,7 @@ type HeroSectionProps = {
 };
 
 // Figma hero: SPEEK letters behind the car cutout (the video's last frame). No "Play film" button: the video
-// (videolanding.mp4) plays when the cursor enters the hero or when someone taps it, and the layers move at different
+// (videospeek.mp4) plays when the cursor enters the hero or when someone taps it, and the layers move at different
 // speeds while scrolling (parallax)
 export default function HeroSection({ actions, fullBleed = false }: HeroSectionProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -58,11 +58,11 @@ export default function HeroSection({ actions, fullBleed = false }: HeroSectionP
         <Image src="/images/landing/hero-poster.jpg" alt="" fill priority sizes="100vw" className="object-cover" />
         <video
           ref={videoRef}
-          src="/videos/videolanding.mp4"
+          src="/videos/videospeek.mp4"
           poster="/images/landing/hero-poster.jpg"
           muted
           playsInline
-          preload="auto"
+          preload="metadata"
           aria-hidden
           onEnded={() => setPlaying(false)}
           onError={() => setPlaying(false)}
