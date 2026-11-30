@@ -87,6 +87,7 @@
 @theme {
   --color-installed: #1ee07a;
   --color-installed-content: #0a0a0b;
+  --color-planned: #9b7bff;
 }
 
 @layer base {

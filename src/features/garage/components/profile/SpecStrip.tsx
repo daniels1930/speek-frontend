@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { Car, Gauge, LayoutDashboard, Settings, Wrench } from "lucide-react";
 import type { GarageVehicle } from "../../types";
+import { parsePaint } from "../../paint";
 import { colorToCss, formatKm } from "../../utils";
 import { BLEED, CONTAINER, LABEL } from "./layout";
 
@@ -52,7 +53,15 @@ export default function SpecStrip({ vehicle }: { vehicle: GarageVehicle }) {
       },
       vehicle.color && {
         label: "Color",
-        value: vehicle.color,
+        // Figma: "Midnight Black · Gloss" con el acabado más tenue
+        value: (
+          <>
+            {parsePaint(vehicle.color)?.name}{" "}
+            <span className="text-base-content/70">
+              · {parsePaint(vehicle.color)?.finish}
+            </span>
+          </>
+        ),
         icon: (
           <span
             aria-hidden

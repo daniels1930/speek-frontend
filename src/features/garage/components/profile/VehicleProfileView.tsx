@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Check, Heart, Pencil, Plus, Share2 } from "lucide-react";
 import Button from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
@@ -42,15 +42,35 @@ function latestInstalled(mods: VehicleMod[]) {
     .slice(0, 3);
 }
 
-// Figma: 09 · Vehicle profile (Visitor / Owner / No photo)
+// Lo que reciben las pestañas Build y Questions (las arman sus features)
+export interface BuildTabContext {
+  vehicle: VehicleProfile;
+  isOwner: boolean;
+  updatePaint: (color: string) => Promise<void>;
+  refresh: () => void;
+}
+
+interface VehicleProfileViewProps {
+  vehicleId: string;
+  /** "build" = /vehicles/:id/build, "questions" = /vehicles/:id/questions; por defecto el resumen (Overview / Posts) */
+  section?: "overview" | "build" | "questions";
+  /** Contenido de la pestaña Build o Questions */
+  renderSection?: (context: BuildTabContext) => ReactNode;
+}
+
+// Figma: 09 · Vehicle profile (Visitor / Owner / No photo) y 11 · Build, que comparten el encabezado
 export default function VehicleProfileView({
   vehicleId,
-}: {
-  vehicleId: string;
-}) {
+  section = "overview",
+  renderSection,
+}: VehicleProfileViewProps) {
   const router = useRouter();
   // ?tab=posts muestra las publicaciones en lugar del resumen
-  const showPosts = useSearchParams().get("tab") === "posts";
+  const searchParams = useSearchParams();
+  const showPosts =
+    section === "overview" && searchParams.get("tab") === "posts";
+  const showBuild = section === "build";
+  const showQuestions = section === "questions";
   const profile = useVehicleProfile(vehicleId);
   const { vehicle, isOwner, busy } = profile;
   // Foto elegida en la galería; por defecto la principal
@@ -154,9 +174,17 @@ export default function VehicleProfileView({
     </>
   );
 
+  // Título y descripción de la pestaña con los datos del vehículo (React los sube al <head>)
+  const pageTitle = `${vehicleName(vehicle)}${showBuild ? " build" : showQuestions ? " questions" : ""} | Speek`;
+  const pageDescription =
+    vehicle.description ??
+    `${vehicle.brand} ${vehicle.model} by @${vehicle.user.username} on Speek`;
+
   return (
     // -my-10: el hero va pegado a la barra y la última banda pegada al footer
     <div className="-my-10 flex flex-col">
+      <title>{pageTitle}</title>
+      <meta name="description" content={pageDescription} />
       <VehicleHero
         vehicle={vehicle}
         photo={heroPhoto}
@@ -186,10 +214,25 @@ export default function VehicleProfileView({
       <section className="flex flex-col gap-12 pt-12 pb-20">
         <VehicleTabs
           vehicleId={vehicle.id}
-          active={showPosts ? "posts" : "overview"}
+          active={
+            showBuild
+              ? "build"
+              : showQuestions
+                ? "questions"
+                : showPosts
+                  ? "posts"
+                  : "overview"
+          }
           buildCount={vehicle.modifications.length}
         />
-        {showPosts ? (
+        {showBuild || showQuestions ? (
+          renderSection?.({
+            vehicle,
+            isOwner,
+            updatePaint: profile.updatePaint,
+            refresh: profile.refresh,
+          })
+        ) : showPosts ? (
           <VehiclePosts vehicle={vehicle} />
         ) : (
           <div className="flex flex-col gap-4">
@@ -205,12 +248,13 @@ export default function VehicleProfileView({
       </section>
 
       {/* El resumen del build y lo último instalado van en Overview */}
-      {!showPosts && (
+      {!showPosts && !showBuild && !showQuestions && (
         <>
           <BuildBanner
             vehicleId={vehicle.id}
             vehicleType={vehicle.type}
             paint={colorToCss(vehicle.color)}
+            color={vehicle.color}
             title={`${vehicleName(vehicle)} build`}
             installed={installed.length}
             planned={planned.length}

@@ -12,7 +12,7 @@ export const garageService = {
 
   // Cuántos vehículos tengo en el Dream Garage (para el contador de la pestaña)
   async getDreamGarageCount(): Promise<number> {
-    const saved = await api.get<unknown[]>("/saved-cars/me");
+    const saved = await api.get<unknown[]>("/saved-cars/me?context=dream_garage");
     return saved.length;
   },
 
