@@ -2,14 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer, Navbar } from "@/components";
 import {
-  AboutSection,
-  BrandsStrip,
-  FeaturedVehicles,
+  AboutStats,
+  CarCarousel,
+  GarageBoxes,
   HeroSection,
+  LandingMarquee,
+  LandingStyles,
   LinkButton,
-  PopularBuilds,
+  Manifesto,
   ReadyCta,
   RedirectIfAuthenticated,
+  TellItHere,
 } from "@/features/home";
 
 export const metadata: Metadata = {
@@ -23,10 +26,11 @@ const PUBLIC_LINKS = [
   { label: "Shop", href: "/shop" },
 ];
 
-// Public landing (Figma 00 · Landing). Server Component: only the redirect and the cards' photos run in the browser
+// Public landing (Figma 00 · Landing v2). Server Component; the sections that move (parallax, videos, carousel) are client
 export default function LandingPage() {
   return (
     <>
+      <LandingStyles />
       <RedirectIfAuthenticated />
       <Navbar
         links={PUBLIC_LINKS}
@@ -53,10 +57,12 @@ export default function LandingPage() {
             </>
           }
         />
-        <BrandsStrip />
-        <AboutSection />
-        <FeaturedVehicles />
-        <PopularBuilds />
+        <LandingMarquee />
+        <Manifesto />
+        <TellItHere />
+        <GarageBoxes />
+        <CarCarousel />
+        <AboutStats />
         <ReadyCta
           text="Create your account, add your car or motorbike and meet people who ride like you."
           action={<LinkButton href="/register">Create account</LinkButton>}
