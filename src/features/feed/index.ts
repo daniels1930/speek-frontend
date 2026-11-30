@@ -9,6 +9,7 @@ export { PostDetailProvider, usePostDetailContext } from "./components/PostDetai
 export { PostDetailPageView } from "./components/PostDetailPageView";
 export { postActionsService } from "./services/post-actions.service";
 export { FeedList } from "./components/FeedList";
+export { default as CreatePostForm } from "./components/CreatePostForm";
 export type {
   PostDetail,
   ToggleLikeResponse,
