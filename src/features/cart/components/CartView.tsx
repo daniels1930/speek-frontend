@@ -85,7 +85,7 @@ export default function CartView() {
           action={
             <Link
               href="/shop"
-              className="btn h-11 rounded-field border-0 bg-primary px-6 font-display text-xs font-bold tracking-wider text-primary-content uppercase shadow-none hover:bg-primary/85"
+              className="btn h-11 rounded-field border-0 bg-primary px-6 text-sm font-semibold text-primary-content shadow-none hover:bg-primary/85"
             >
               Go to Shop
             </Link>

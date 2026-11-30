@@ -5,13 +5,12 @@ export function ShopCatalogSkeleton() {
   return (
     <div className="flex flex-col gap-8" role="status" aria-label="Loading shop catalog">
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex w-full max-w-2xl items-center gap-2.5">
-            <div className="skeleton h-11 flex-1 rounded-field bg-base-200" />
-            <div className="skeleton size-11 rounded-field bg-base-200" />
-            <div className="skeleton size-11 rounded-field bg-base-200" />
-          </div>
-          <div className="skeleton h-10 w-28 rounded-field bg-base-200" />
+        <div className="skeleton h-10 w-28 rounded-field bg-base-200" />
+
+        <div className="flex w-full max-w-2xl items-center gap-2.5">
+          <div className="skeleton h-11 flex-1 rounded-field bg-base-200" />
+          <div className="skeleton size-11 rounded-field bg-base-200" />
+          <div className="skeleton size-11 rounded-field bg-base-200" />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
