@@ -162,6 +162,18 @@ Cada corrida crea un usuario nuevo `e2e_…` en la base de datos local.
 
 ### Diana — Comunidad, Discover y grupos
 
+#### Funcionalidades, endpoints y validación
+
+| Área | Endpoints utilizados | Cómo validarla |
+|---|---|---|
+| Feed y detalle | `GET /post/feed?page={page}&limit=10`; `GET /post/:id`; `POST /likes/toggle`; `GET /comments/post/:id`; `POST /comments` | En `/feed`, cargar más publicaciones, abrir un detalle, dar like y comentar. La prueba E2E también verifica que el like vuelva a su estado anterior si falla la petición. |
+| Crear publicación | `POST /uploads` para subir imágenes; `POST /post` para crear la publicación; `POST /post-media` para asociar imágenes | En `/posts/new`, publicar una descripción o una imagen y comprobar que la publicación aparece en el feed. |
+| Publicaciones guardadas | `GET /saved-post/me`; `DELETE /saved-post/:postId` | En `/saved`, comprobar la lista, retirar una publicación y usar la paginación. **El botón de guardar en la tarjeta del feed aún no está conectado a una petición de guardado.** |
+| Discover y búsqueda | `GET /car/popular-builds`; `GET /car/featured`; `GET /post`; `GET /car/search?q={query}` | En `/discover`, revisar builds, vehículos y publicaciones recientes. En `/search`, buscar y probar los filtros disponibles. |
+| Grupos | `GET /group?search={query}`; `GET /group/:id`; `GET /group-members?group_id={id}`; `GET /group-members?user_id={id}`; `GET /post/group/:id`; `POST /group`; `POST /group-members`; `DELETE /group-members/:membershipId` | En `/groups`, buscar, crear un grupo y probar unirse o salir. Abrir `/groups/[id]` para revisar sus miembros y publicaciones. |
+
+Las pruebas de `e2e/community.spec.ts` cubren la paginación del feed, el encabezado del detalle, likes, comentarios y la recuperación del estado cuando falla un like. Estas pruebas usan respuestas simuladas para la API.
+
 Rutas: `/feed`, `/posts/new`, `/posts/[id]`, `/saved`, `/discover`, `/search`, `/groups`, `/groups/new`, `/groups/[id]`.
 
 ### Sofía — Sesión, tienda, notificaciones y configuración
