@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components";
+import { Suspense } from "react";
+import { SettingsSkeleton, SettingsView } from "@/features/settings";
 
-export const metadata: Metadata = { title: "Settings | Speek" };
-
-// Ruta reservada: Sofía la construye en feature/settings
 export default function SettingsPage() {
-  return <PagePlaceholder title="Settings" owner="Sofía" branch="feature/settings" />;
+  return (
+    <Suspense fallback={<SettingsSkeleton />}>
+      <SettingsView />
+    </Suspense>
+  );
 }
