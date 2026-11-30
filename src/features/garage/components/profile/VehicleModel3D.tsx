@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   Center,
@@ -142,9 +142,21 @@ export default function VehicleModel3D({
   // Botones de los puntos (HTML normal encima del Canvas); el visor los mueve a su pieza en cada cuadro
   const buttons = useRef(new Map<string, HTMLButtonElement>());
 
+  // Fuera de la pantalla (más abajo en la página u oculto) no se dibuja: ahorra batería y CPU
+  const wrapper = useRef<HTMLDivElement>(null);
+  const [isOnScreen, setIsOnScreen] = useState(true);
+  useEffect(() => {
+    const element = wrapper.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => setIsOnScreen(entry.isIntersecting));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="relative size-full">
+    <div ref={wrapper} className="relative size-full">
       <Canvas
+        frameloop={isOnScreen ? "always" : "never"}
         dpr={[1, 1.75]}
         camera={{ position: DEFAULT_CAMERA.toArray(), fov: 30 }}
         gl={{ antialias: true, alpha: true }}

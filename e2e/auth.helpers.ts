@@ -4,6 +4,12 @@ import { expect, type Page } from "@playwright/test";
 export const SEED_PASSWORD = "Password123!";
 export const NORMAL_USER = { login: "santi_dream", password: SEED_PASSWORD };
 
+// Sesión guardada por auth.setup.ts (en .gitignore) para las pruebas que ya empiezan logueadas
+export const STORAGE_STATE = "playwright/.auth/user.json";
+
+// Backend local (el mismo que usa el frontend en desarrollo)
+export const API_URL = process.env.E2E_API_URL ?? "http://localhost:3000";
+
 // Pages that mean "signed in": the feed, the home or the onboarding (new accounts start there)
 export const SIGNED_IN_URL = /\/(feed|home|onboarding)(\?|$)/;
 
