@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components";
+import OnboardingFlow from "@/features/auth/components/onboarding/OnboardingFlow";
 
-export const metadata: Metadata = { title: "Onboarding | Speek" };
+export const metadata: Metadata = { title: "Welcome | Speek" };
 
-// Ruta reservada: Paula la construye en feature/auth-pages
 export default function OnboardingPage() {
-  return <PagePlaceholder title="Onboarding" owner="Paula" branch="feature/auth-pages" />;
+  return <OnboardingFlow />;
 }
