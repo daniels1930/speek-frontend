@@ -34,6 +34,7 @@ export default function LandingPage() {
       <RedirectIfAuthenticated />
       <Navbar
         links={PUBLIC_LINKS}
+        logoHref="/"
         actions={
           <div className="flex items-center gap-2">
             <Link href="/login" className="btn btn-ghost btn-sm rounded-field">
