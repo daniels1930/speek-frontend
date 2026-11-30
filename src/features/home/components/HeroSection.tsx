@@ -11,7 +11,7 @@ type HeroSectionProps = {
   fullBleed?: boolean;
 };
 
-// Figma hero: SPEEK letters behind the car cutout (the video's last frame). No "Play film" button: the video
+// Figma hero: SPEEK letters behind the car cutout (cut out of the video's last frame, which is also the background). No "Play film" button: the video
 // (videospeek.mp4) plays when the cursor enters the hero or when someone taps it, and the layers move at different
 // speeds while scrolling (parallax)
 export default function HeroSection({ actions, fullBleed = false }: HeroSectionProps) {
@@ -55,11 +55,11 @@ export default function HeroSection({ actions, fullBleed = false }: HeroSectionP
     >
       {/* Video layer moves at 0.6x */}
       <div className="absolute inset-0 -z-30 will-change-transform" style={{ transform: "translate3d(0, calc(var(--hero-y, 0) * 0.4px), 0)" }}>
-        <Image src="/images/landing/hero-poster.jpg" alt="" fill priority sizes="100vw" className="object-cover" />
+        <Image src="/images/landing/hero-lambo-poster.jpg" alt="" fill priority sizes="100vw" className="object-cover" />
         <video
           ref={videoRef}
           src="/videos/videospeek.mp4"
-          poster="/images/landing/hero-poster.jpg"
+          poster="/images/landing/hero-lambo-poster.jpg"
           muted
           playsInline
           preload="metadata"
@@ -87,8 +87,8 @@ export default function HeroSection({ actions, fullBleed = false }: HeroSectionP
       <div className="absolute inset-0 -z-10 origin-bottom will-change-transform"
         style={{ transform: "translate3d(0, calc(var(--hero-y, 0) * -0.15px), 0) scale(calc(1 + var(--hero-p, 0) * 0.08))" }}>
         <Image
-          src="/images/landing/hero-car.png"
-          alt="Black Porsche 911 GT3 in a garage"
+          src="/images/landing/hero-lambo.png"
+          alt="Red Lamborghini at night, seen from behind"
           fill
           priority
           sizes="100vw"
