@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components";
+import SavedPostsView from "@/features/saved-posts/components/SavedPostsView";
 
 export const metadata: Metadata = { title: "Saved posts | Speek" };
+export const instant = false;
 
-// Ruta reservada: Diana la construye en feature/saved-posts
 export default function SavedPostsPage() {
-  return <PagePlaceholder title="Saved posts" owner="Diana" branch="feature/saved-posts" />;
+  return <SavedPostsView />;
 }

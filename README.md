@@ -79,21 +79,24 @@ npx playwright install chromium
 
 ### Autenticación
 
-- **Login:** el formulario manda el usuario o correo y la contraseña a `POST /auth/login`, y el backend devuelve un `access_token`.
-- **Registro:** el formulario manda el nombre, el usuario, el correo y la contraseña a `POST /auth/register`, y también devuelve un `access_token`.
-- **Dónde se guarda el token:** en `localStorage`, con la clave `speek_token`, usando `src/shared/lib/session.ts`.
-- **Cómo se envía:** `src/shared/lib/api.ts` lo agrega en cada petición con el encabezado `Authorization: Bearer <token>`.
-- **Logout:** llama a `POST /auth/logout`, borra el token de `localStorage` y manda al usuario a `/login`.
+- **Login:** el formulario manda el usuario o correo y la contraseña a `POST /auth/login`, y el backend devuelve `{ access_token, user }`.
+- **Registro:** el formulario manda el nombre, el usuario, el correo y la contraseña a `POST /auth/register`, y también devuelve `{ access_token, user }`.
+- **Dónde se guarda la sesión:** en `localStorage`, bajo la clave **`speek_session`**, mediante `useSessionStore` (`src/shared/store/session.store.ts`, Zustand con `persist`). Persiste `{ user, token }` sanitizando el usuario y su rol (`user` o `admin`), y limpia cualquier clave heredada `speek_token`.
+- **Cómo se envía el token:** `src/shared/lib/api.ts` lee `useSessionStore.getState().token` y lo agrega en cada petición con el encabezado `Authorization: Bearer <token>`.
+- **Logout:** `useSessionStore.getState().logout()` llama a `POST /auth/logout`, limpia la sesión local (`clearSession`), vacía automáticamente los stores dependientes (carrito y notificaciones) y redirige a `/login`.
 
 ### Autorización
 
-- **AuthGuard** (`src/features/auth/components/AuthGuard.tsx`) envuelve las rutas privadas (hoy, el feed).
-- **Sin sesión:** si no hay token, redirige a `/login`.
-- **Cuando el backend responde 401:** `api.ts` borra el token y redirige a `/login`. Solo lo hace si había sesión; en el login, un 401 es contraseña incorrecta y se muestra el error.
+- **AuthGuard** (`src/features/auth/components/AuthGuard.tsx`) envuelve todas las rutas privadas de los grupos `(app)` y `(onboarding)`. Espera a que `useSessionStore` termine de hidratarse desde `localStorage` (`hasHydrated`) antes de decidir.
+- **RoleGuard** (`src/features/auth/components/RoleGuard.tsx`) protege el grupo `(admin)`: si no hay sesión redirige a `/login`, y si el usuario autenticado no tiene el rol `admin`, redirige a `/forbidden` (403).
+- **Sin sesión:** si `isAuthenticated` es `false` tras hidratar, `AuthGuard` redirige a `/login`.
+- **Cuando el backend responde 401:** `api.ts` llama a `clearSession()` y muestra un `Toast` de sesión expirada, tras lo cual `AuthGuard` redirige a `/login` sin recargar la página. Las peticiones autenticadas que validan la contraseña actual en `/settings` (`/users/me/email`, `/users/me/password`, `/users/me/close`) pasan `{ skipSessionExpiry: true }` para mostrar `"Wrong current password"` en el formulario sin cerrar la sesión.
 
 ### Estado
 
-- **localStorage:** solo guarda el token (`speek_token`).
+- **useSessionStore** (`src/shared/store/session.store.ts`, Zustand + `persist` en **`speek_session`**): guarda `{ user, token, role, isAuthenticated, hasHydrated }` y expone `login`, `logout`, `clearSession` y `updateUser` (actualización parcial segura sin sobreescribir el rol ni guardar campos internos como `token_version`).
+- **useCartStore** (`src/features/cart/store/cart.store.ts`, Zustand + `persist` en **`speek_cart`**): persiste `{ items }` para mostrar el carrito al instante mientras sincroniza con el backend (`GET /cart/me`), que es la fuente de verdad. Bloquea botones por ítem (`pendingIds`) durante peticiones `POST`/`PATCH`/`DELETE /cart` y se vacía automáticamente al confirmar compra (`POST /orders`) o al cerrarse la sesión.
+- **useNotificationsStore** (`src/features/notifications/store/notifications.store.ts`, Zustand + `persist` en **`speek_notifications`**): persiste únicamente `{ unreadCount }` en `localStorage` para que la campana de la barra muestre el punto naranja al instante; la lista `items` siempre se pide fresca a `GET /notifications`. Se limpia automáticamente al cerrar o expirar la sesión.
 - **useToastStore** (`src/shared/store/toast.store.ts`, Zustand): los avisos flotantes de toda la app. Reemplaza `window.alert`; el `Toaster` del layout raíz los muestra y se quitan solos a los 4 segundos.
 - **useFeed** (`src/features/feed/hooks/useFeed.ts`): maneja las publicaciones cargadas, la paginación, si está cargando, el error, cargar más (de 10 en 10) y mantener igual el like y el número de comentarios entre la tarjeta y el detalle.
 
@@ -103,8 +106,8 @@ npx playwright install chromium
 |---|---|
 | `app` | Solo las rutas de Next.js. `(auth)` es login, registro y recuperar contraseña; `(app)` son las privadas con la barra; `(admin)` es el panel de administración; `(onboarding)` es el onboarding sin barra. |
 | `components` | Componentes reutilizables de interfaz (Button, InputText, Navbar, Alert, EmptyState, LoadingState, ErrorState, ConfirmModal…). |
-| `features` | El código de cada funcionalidad: `auth`, `feed`, `groups`, `profile`, `admin`, `garage`, `build`, `shop`, `notifications` y `settings`. |
-| `shared` | Lo que usan varias partes: `api.ts`, `session.ts`, los stores de Zustand, los enlaces de la barra y los tipos. |
+| `features` | El código de cada funcionalidad: `auth`, `feed`, `groups`, `profile`, `admin`, `garage`, `build`, `shop`, `cart`, `orders`, `notifications` y `settings`. |
+| `shared` | Lo que usan varias partes: `api.ts`, `session.ts`, los stores de Zustand (`session.store.ts`, `toast.store.ts`), los enlaces de la barra y los tipos. |
 | `e2e` | Las pruebas de Playwright. |
 | `styles` | Los estilos globales (`globals.css`). |
 
@@ -128,13 +131,13 @@ Usuarios del seed para probar (contraseña `Password123!`): `admin_speek` (admin
 
 | Funcionalidad | Ruta | Endpoints del backend | Cómo validarla |
 |---|---|---|---|
-| Landing pública | `/` | `GET /car/featured`, `GET /car/popular-builds` | Sin sesión se ven las secciones del Figma con vehículos reales. Con sesión, `/` lleva a `/home`. "Load more builds" trae más builds |
-| Home | `/home` | Los de la landing + `GET /post/feed` | Con sesión se ven los botones "Go to my garage" / "New post" y "Latest posts" con "Load more posts" |
+| Landing pública | `/` | — (contenido fijo, fotos y videos del Figma) | Sin sesión: SPEEK se enciende en blanco, corre el video con "Your ride · Your people · Your parts" palabra por palabra y al final SPEEK queda en rojo. Al bajar se ven el marquee, el manifiesto, "Tell it here", las cajas con video, el carrusel 3D (tarjetas en gris que se levantan y toman color con el cursor), About us y "Ready to show yours?" (letras que se levantan y botón magnético). Con sesión, `/` lleva a `/home` |
+| Home | `/home` | `GET /car/featured`, `GET /car/popular-builds`, `GET /post/feed` | Con sesión se ven los botones "Go to my garage" / "New post", el mosaico de 5 tarjetas de Featured vehicles y Popular builds ("Load more builds" trae más) y "Latest posts" con "Load more posts". Si hay menos de 5 vehículos, los espacios se llenan con tarjetas de ejemplo del Figma |
 | Registro | `/register` | `POST /auth/register` | Enviar vacío muestra el error de cada campo. Con datos válidos se crea la cuenta, se guarda la sesión y abre el onboarding. Un correo repetido muestra el error del backend |
 | Login | `/login` | `POST /auth/login` | Con `santi_dream` entra. Con una contraseña incorrecta muestra "Invalid credentials" debajo del campo. Si el usuario no terminó el onboarding, lo lleva ahí |
 | Recuperar contraseña | `/forgot-password` | `POST /auth/forgot-password` | Un correo inválido muestra error. Uno válido muestra "Check your inbox" y permite reenviar |
 | Restablecer contraseña | `/reset-password?token=…` | `POST /auth/reset-password` | Fuera de producción `forgot-password` devuelve `reset_token`: con él se cambia la contraseña y sale "Password updated". Sin token, o con uno usado o vencido, sale "Link expired" y se pide uno nuevo |
-| Onboarding | `/onboarding` | `PATCH /users/me/onboarding` | Una cuenta nueva pasa por los 4 pasos. "Continue" sin elegir muestra un error. El último paso cambia si elige carro/moto o "Not yet" |
+| Onboarding | `/onboarding` | `PATCH /users/me/onboarding` | Una cuenta nueva pasa por los 4 pasos. Las tarjetas de "What do you ride?" flotan y se levantan al pasar el cursor o elegirlas. "Continue" sin elegir muestra un error. El último paso cambia si elige carro/moto ("Your garage is ready") o "Not yet" ("You're in") |
 | Mi perfil | `/profile` | `GET /users/me` | Pestañas Vehicles, Builds, Posts y Groups con estados vacíos y estadísticas del garaje. "Share profile" copia el enlace |
 | Perfil de otro usuario | `/users/[id]` | `GET /users/:id`, `GET /followers`, `POST /followers`, `DELETE /followers/:id` | "Follow" cambia al instante y suma un seguidor. Si el backend falla, vuelve atrás y muestra un toast. El título de la pestaña lleva el nombre del usuario (`generateMetadata`) |
 | Editar perfil | `/profile/edit` | `PATCH /users/me`, `POST /uploads` | La vista previa cambia mientras se escribe. Un username repetido (por ejemplo `juanes_z`) muestra la alerta y el error en el campo. Al guardar, el menú de la barra muestra el nuevo nombre y foto |
@@ -142,7 +145,7 @@ Usuarios del seed para probar (contraseña `Password123!`): `admin_speek` (admin
 | Administración de usuarios | `/admin/users` | `GET /users`, `PATCH /users/:id/suspend`, `/reactivate`, `/role`, `DELETE /users/:id` | Con `admin_speek`: buscar, filtrar, suspender, reactivar, cambiar rol y eliminar (este último pide escribir el username exacto). En la propia cuenta el menú aparece deshabilitado |
 | Moderar publicaciones | `/admin/posts` | `GET /post/feed`, `GET /post/:id`, `GET /comments/post/:id`, `DELETE /post/:id`, `DELETE /comments/:id` | Buscar, paginar, abrir "Ver detalle" (`?post=ID`) y eliminar la publicación o un comentario con su modal |
 | Moderar comentarios | `/admin/comments` | `GET /post/feed`, `GET /comments/post/:id`, `DELETE /comments/:id` | Lista todos los comentarios con su publicación. Se pueden buscar, paginar y eliminar |
-| 403 | `/forbidden` | — | Con `santi_dream`, abrir `/admin/users` lleva a "Sin permisos" |
+| 403 | `/forbidden` | — | Con `santi_dream`, abrir `/admin/users` lleva a "Access denied" |
 | 404 | cualquier ruta que no existe | — | Abrir `/esta-ruta-no-existe` muestra "Wrong turn." |
 
 Todas las pantallas con datos tienen estado de carga, vacío y error. Los errores se muestran con Alert o Toast, nunca con `window.alert`.
@@ -162,8 +165,40 @@ Cada corrida crea un usuario nuevo `e2e_…` en la base de datos local.
 
 ### Diana — Comunidad, Discover y grupos
 
+#### Funcionalidades, endpoints y validación
+
+| Área | Endpoints utilizados | Cómo validarla |
+|---|---|---|
+| Feed y detalle | `GET /post/feed?page={page}&limit=10`; `GET /post/:id`; `POST /likes/toggle`; `GET /comments/post/:id`; `POST /comments` | En `/feed`, cargar más publicaciones, abrir un detalle, dar like y comentar. La prueba E2E también verifica que el like vuelva a su estado anterior si falla la petición. |
+| Crear publicación | `POST /uploads` para subir imágenes; `POST /post` para crear la publicación; `POST /post-media` para asociar imágenes | En `/posts/new`, publicar una descripción o una imagen y comprobar que la publicación aparece en el feed. |
+| Publicaciones guardadas | `GET /saved-post/me`; `DELETE /saved-post/:postId` | En `/saved`, comprobar la lista, retirar una publicación y usar la paginación. **El botón de guardar en la tarjeta del feed aún no está conectado a una petición de guardado.** |
+| Discover y búsqueda | `GET /car/popular-builds`; `GET /car/featured`; `GET /post`; `GET /car/search?q={query}` | En `/discover`, revisar builds, vehículos y publicaciones recientes. En `/search`, buscar y probar los filtros disponibles. |
+| Grupos | `GET /group?search={query}`; `GET /group/:id`; `GET /group-members?group_id={id}`; `GET /group-members?user_id={id}`; `GET /post/group/:id`; `POST /group`; `POST /group-members`; `DELETE /group-members/:membershipId` | En `/groups`, buscar, crear un grupo y probar unirse o salir. Abrir `/groups/[id]` para revisar sus miembros y publicaciones. |
+
+Las pruebas de `e2e/community.spec.ts` cubren la paginación del feed, el encabezado del detalle, likes, comentarios y la recuperación del estado cuando falla un like. Estas pruebas usan respuestas simuladas para la API.
+
 Rutas: `/feed`, `/posts/new`, `/posts/[id]`, `/saved`, `/discover`, `/search`, `/groups`, `/groups/new`, `/groups/[id]`.
 
 ### Sofía — Sesión, tienda, notificaciones y configuración
 
 Rutas: `/shop`, `/shop/[id]`, `/cart`, `/checkout`, `/orders`, `/orders/[id]`, `/notifications`, `/settings`. También el store de sesión con Zustand y el control de rutas por rol.
+
+#### Funcionalidades y cómo validarlas
+
+| Funcionalidad | Ruta | Endpoints del backend | Cómo validarla |
+|---|---|---|---|
+| Catálogo y detalle de tienda | `/shop`, `/shop/[id]` | `GET /product`, `GET /product/:id`, `GET /product-categories`, `GET /product-photos/product/:id`, `GET /modifications/product/:id` | Filtrar por categoría, tipo de vehículo y búsqueda con debounce; abrir un producto, ver galería y builds que usan la pieza, y pulsar "Add to cart" |
+| Carrito y resumen de compra | `/cart`, `/checkout` | `GET /cart/me`, `POST /cart`, `PATCH /cart/:id`, `DELETE /cart/:id`, `GET /orders/checkout-preview`, `POST /orders` | Cambiar cantidades con `−` / `+`, eliminar con la papelera, abrir el modal "PAY FOR THE CART", verificar el total oficial del servidor y confirmar con "Confirm purchase" |
+| Mis pedidos y detalle | `/orders`, `/orders/[id]` | `GET /orders/me`, `GET /orders/:id` | Revisar el listado con badges de estado (`pending`, `completed`, `cancelled`), paginar con "Load more orders" y abrir el detalle con los ítems y `price_at_purchase` |
+| Notificaciones | `/notifications` | `GET /notifications`, `PATCH /notifications/:id` | Ver el punto naranja en la campana cuando hay no leídas, filtrar entre "All" y "Unread", pulsar una notificación para marcarla como leída y navegar a su destino, o pulsar "Mark all as read" |
+| Configuración de cuenta | `/settings` | `GET /users/me`, `PATCH /users/me/email`, `PATCH /users/me/password`, `PATCH /users/me/notification-settings`, `PATCH /users/me/privacy`, `POST /users/me/close` | Cambiar correo o contraseña validando la contraseña actual (`"Wrong current password"` en 401 sin cerrar sesión), activar/desactivar switches con actualización optimista, o cerrar cuenta desde "Danger zone" |
+
+Pruebas E2E (`e2e/shop.spec.ts`), con el backend corriendo en local y el seed cargado:
+
+| Prueba | Qué comprueba |
+|---|---|
+| Compra de punta a punta | Con la sesión del `storageState` (`santi_dream`), cuenta los pedidos actuales en `/orders`, vacía cualquier carrito previo, entra a `/shop`, agrega un producto, va a `/cart`, guarda el nombre del producto y el total del resumen, confirma con `"Confirm purchase"`, verifica en `/orders/[id]` que muestre el mismo producto, que `data-testid="order-total"` coincida con el total de `/cart` y que `data-testid="order-status"` sea exactamente `"pending"`, comprueba que el carrito quedó vacío (`GET /cart/me` y EmptyState en `/cart`) y verifica en `/orders` que haya exactamente una tarjeta más |
+| Pedido inexistente (`/orders/999999`) | Muestra el estado `"Order not found"` |
+| Pedido de otro usuario (`/orders/1`) | Con `santi_dream`, visitar el pedido de `juanes_z` muestra `"Order not found"` y no filtra totales, estado ni productos |
+| Checkout con carrito vacío | Con el carrito vacío, visitar `/checkout` redirige automáticamente a `/cart` |
+| Navegación protegida de la tienda | Sin sesión (`storageState` vacío), visitar `/cart` y `/orders` redirige automáticamente a `/login` |

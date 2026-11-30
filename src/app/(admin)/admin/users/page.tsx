@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components";
+import AdminUsersPanel from "@/features/admin/components/AdminUsersPanel";
 
 export const metadata: Metadata = { title: "Users and roles | Speek" };
 
-// Ruta reservada: Paula la construye en feature/admin-users
+// Protected by the (admin) layout: AuthGuard (session) + RoleGuard (admin role, otherwise /forbidden)
 export default function UsersAndRolesPage() {
-  return <PagePlaceholder title="Users and roles" owner="Paula" branch="feature/admin-users" />;
+  return <AdminUsersPanel />;
 }

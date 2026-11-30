@@ -89,7 +89,13 @@ export default function ShopFilters({ categories }: ShopFiltersProps) {
 
   return (
     <section aria-label="Shop filters" className="flex flex-col gap-4">
-      {/* Fila superior: barra de búsqueda ancha + controles de orden a la izquierda y título SHOP a la derecha */}
+      <header>
+        <h1 className="font-display text-3xl font-bold tracking-wider text-base-content uppercase italic lg:text-4xl">
+          SHOP
+        </h1>
+      </header>
+
+      {/* Fila superior: barra de búsqueda ancha + controles de orden */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex w-full max-w-2xl items-center gap-2.5">
           <form onSubmit={handleSearchSubmit} className="flex flex-1 items-center">
@@ -194,10 +200,6 @@ export default function ShopFilters({ categories }: ShopFiltersProps) {
             <OrderIcon className="size-4" aria-hidden="true" />
           </button>
         </div>
-
-        <h1 className="font-display text-3xl font-bold tracking-wider text-base-content uppercase lg:text-right lg:text-4xl">
-          SHOP
-        </h1>
       </div>
 
       {/* Fila inferior: chips de categoría (chip activo en rojo primary) */}

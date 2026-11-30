@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components";
+import DiscoverHome from "@/features/discover/components/DiscoverHome";
 
 export const metadata: Metadata = { title: "Discover | Speek" };
+export const instant = false;
 
-// Ruta reservada: Diana la construye en feature/discover
 export default function DiscoverPage() {
-  return <PagePlaceholder title="Discover" owner="Diana" branch="feature/discover" />;
+  return <DiscoverHome />;
 }

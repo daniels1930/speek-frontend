@@ -1,14 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Alert, Button, Pagination } from "@/components";
 import {
   FeedList,
   LikeButton,
-  PostDetailModal,
   useFeed,
+  usePostDetailContext,
 } from "@/features/feed";
 import { FeedSidebar } from "@/features/groups";
 
@@ -24,9 +23,14 @@ export default function FeedPage() {
     updatePostLike,
     updatePostCommentCount,
   } = useFeed();
-  // Se guarda el id para que el detalle siempre lea la publicación actualizada
-  const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
-  const selectedPost = posts.find((post) => post.id === selectedPostId) ?? null;
+  const { setSelectedPost, registerFeedActions } = usePostDetailContext();
+
+  // Conserva los datos de feed mientras Next intercepta la ruta del detalle.
+  function openPost(post: (typeof posts)[number]) {
+    setSelectedPost(post);
+    registerFeedActions({ updatePostLike, updatePostCommentCount });
+    router.push(`/posts/${encodeURIComponent(post.id)}`);
+  }
 
   return (
     <div className="flex flex-col gap-10">
@@ -55,7 +59,7 @@ export default function FeedPage() {
             posts={posts}
             loading={isLoading}
             error={posts.length === 0 ? error : null}
-            onOpenPost={(post) => setSelectedPostId(post.id)}
+            onOpenPost={openPost}
             renderFooter={(post) => (
               <LikeButton
                 key={`${post.id}-${post.liked_by_me}-${post.likes_count}`}
@@ -88,13 +92,6 @@ export default function FeedPage() {
         </div>
       </div>
 
-      <PostDetailModal
-        post={selectedPost}
-        isOpen={selectedPost !== null}
-        onClose={() => setSelectedPostId(null)}
-        onLikeChange={updatePostLike}
-        onCommentCountChange={updatePostCommentCount}
-      />
     </div>
   );
 }

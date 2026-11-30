@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components";
+import CreateGroupForm from "@/features/groups/components/CreateGroupForm";
 
 export const metadata: Metadata = { title: "Create group | Speek" };
 
-// Ruta reservada: Diana la construye en feature/groups
+// La ruta privada depende de la sesión del usuario.
+export const instant = false;
+
 export default function CreateGroupPage() {
-  return <PagePlaceholder title="Create group" owner="Diana" branch="feature/groups" />;
+  return <CreateGroupForm />;
 }
