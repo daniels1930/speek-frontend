@@ -14,12 +14,14 @@ type NavbarProps = {
   actions?: ReactNode;
   /** Menú del usuario con sesión */
   userMenu?: ReactNode;
+  /** A dónde lleva el logo: la home con sesión; la landing pública pasa "/" */
+  logoHref?: string;
 };
 
-export function Navbar({ links, actions, userMenu }: NavbarProps) {
+export function Navbar({ links, actions, userMenu, logoHref = "/home" }: NavbarProps) {
   return (
     <header className="glow sticky top-0 z-50 flex h-18 items-center gap-1 border-b border-base-300 bg-base-200 px-4 sm:gap-4 lg:px-8">
-      <Link href="/feed" aria-label="Speek home" className="shrink-0">
+      <Link href={logoHref} aria-label="Speek home" className="shrink-0">
         <Image src="/images/speek-logo.svg" alt="" width={156} height={22} priority className="h-auto w-28 sm:w-39" />
       </Link>
 
