@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { selectUser, useSessionStore } from "@/shared/store/session.store";
 import { useToastStore } from "@/shared/store/toast.store";
 import { vehicleService } from "../services/vehicle.service";
@@ -32,20 +32,30 @@ export function useVehicleProfile(carId: string) {
 
   const isOwner = !!user && !!vehicle && vehicle.user_id === user.id;
 
+  // Número de la última petición: si llegan dos respuestas en desorden (ej. al volver de
+  // editar), solo cuenta la más nueva y una vieja no pisa los datos recién guardados
+  const lastRequest = useRef(0);
+
   const load = useCallback(() => {
+    const request = ++lastRequest.current;
+    const isLatest = () => request === lastRequest.current;
     return vehicleService
       .getVehicle(carId)
       .then((data) => {
+        if (!isLatest()) return;
         setVehicle(data);
         setError(null);
         setNotFound(false);
       })
       .catch((err: Error) => {
+        if (!isLatest()) return;
         // El backend responde "Car with id X not found" cuando no existe
         if (/not found/i.test(err.message)) setNotFound(true);
         else setError(err.message);
       })
-      .finally(() => setIsLoading(false));
+      .finally(() => {
+        if (isLatest()) setIsLoading(false);
+      });
   }, [carId]);
 
   useEffect(() => {
