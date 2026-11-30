@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components";
+import { PostDetailPageView } from "@/features/feed";
 
 export const metadata: Metadata = { title: "Post detail | Speek" };
 
-// Ruta reservada: Diana la construye en feature/post-detail
-export default function PostDetailPage() {
-  return <PagePlaceholder title="Post detail" owner="Diana" branch="feature/post-detail" />;
+export default async function PostDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  return <PostDetailPageView postId={id} />;
 }
