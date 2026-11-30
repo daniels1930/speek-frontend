@@ -79,21 +79,24 @@ npx playwright install chromium
 
 ### Autenticación
 
-- **Login:** el formulario manda el usuario o correo y la contraseña a `POST /auth/login`, y el backend devuelve un `access_token`.
-- **Registro:** el formulario manda el nombre, el usuario, el correo y la contraseña a `POST /auth/register`, y también devuelve un `access_token`.
-- **Dónde se guarda el token:** en `localStorage`, con la clave `speek_token`, usando `src/shared/lib/session.ts`.
-- **Cómo se envía:** `src/shared/lib/api.ts` lo agrega en cada petición con el encabezado `Authorization: Bearer <token>`.
-- **Logout:** llama a `POST /auth/logout`, borra el token de `localStorage` y manda al usuario a `/login`.
+- **Login:** el formulario manda el usuario o correo y la contraseña a `POST /auth/login`, y el backend devuelve `{ access_token, user }`.
+- **Registro:** el formulario manda el nombre, el usuario, el correo y la contraseña a `POST /auth/register`, y también devuelve `{ access_token, user }`.
+- **Dónde se guarda la sesión:** en `localStorage`, bajo la clave **`speek_session`**, mediante `useSessionStore` (`src/shared/store/session.store.ts`, Zustand con `persist`). Persiste `{ user, token }` sanitizando el usuario y su rol (`user` o `admin`), y limpia cualquier clave heredada `speek_token`.
+- **Cómo se envía el token:** `src/shared/lib/api.ts` lee `useSessionStore.getState().token` y lo agrega en cada petición con el encabezado `Authorization: Bearer <token>`.
+- **Logout:** `useSessionStore.getState().logout()` llama a `POST /auth/logout`, limpia la sesión local (`clearSession`), vacía automáticamente los stores dependientes (carrito y notificaciones) y redirige a `/login`.
 
 ### Autorización
 
-- **AuthGuard** (`src/features/auth/components/AuthGuard.tsx`) envuelve las rutas privadas (hoy, el feed).
-- **Sin sesión:** si no hay token, redirige a `/login`.
-- **Cuando el backend responde 401:** `api.ts` borra el token y redirige a `/login`. Solo lo hace si había sesión; en el login, un 401 es contraseña incorrecta y se muestra el error.
+- **AuthGuard** (`src/features/auth/components/AuthGuard.tsx`) envuelve todas las rutas privadas de los grupos `(app)` y `(onboarding)`. Espera a que `useSessionStore` termine de hidratarse desde `localStorage` (`hasHydrated`) antes de decidir.
+- **RoleGuard** (`src/features/auth/components/RoleGuard.tsx`) protege el grupo `(admin)`: si no hay sesión redirige a `/login`, y si el usuario autenticado no tiene el rol `admin`, redirige a `/forbidden` (403).
+- **Sin sesión:** si `isAuthenticated` es `false` tras hidratar, `AuthGuard` redirige a `/login`.
+- **Cuando el backend responde 401:** `api.ts` llama a `clearSession()` y muestra un `Toast` de sesión expirada, tras lo cual `AuthGuard` redirige a `/login` sin recargar la página. Las peticiones autenticadas que validan la contraseña actual en `/settings` (`/users/me/email`, `/users/me/password`, `/users/me/close`) pasan `{ skipSessionExpiry: true }` para mostrar `"Wrong current password"` en el formulario sin cerrar la sesión.
 
 ### Estado
 
-- **localStorage:** solo guarda el token (`speek_token`).
+- **useSessionStore** (`src/shared/store/session.store.ts`, Zustand + `persist` en **`speek_session`**): guarda `{ user, token, role, isAuthenticated, hasHydrated }` y expone `login`, `logout`, `clearSession` y `updateUser` (actualización parcial segura sin sobreescribir el rol ni guardar campos internos como `token_version`).
+- **useCartStore** (`src/features/cart/store/cart.store.ts`, Zustand + `persist` en **`speek_cart`**): persiste `{ items }` para mostrar el carrito al instante mientras sincroniza con el backend (`GET /cart/me`), que es la fuente de verdad. Bloquea botones por ítem (`pendingIds`) durante peticiones `POST`/`PATCH`/`DELETE /cart` y se vacía automáticamente al confirmar compra (`POST /orders`) o al cerrarse la sesión.
+- **useNotificationsStore** (`src/features/notifications/store/notifications.store.ts`, Zustand + `persist` en **`speek_notifications`**): persiste únicamente `{ unreadCount }` en `localStorage` para que la campana de la barra muestre el punto naranja al instante; la lista `items` siempre se pide fresca a `GET /notifications`. Se limpia automáticamente al cerrar o expirar la sesión.
 - **useToastStore** (`src/shared/store/toast.store.ts`, Zustand): los avisos flotantes de toda la app. Reemplaza `window.alert`; el `Toaster` del layout raíz los muestra y se quitan solos a los 4 segundos.
 - **useFeed** (`src/features/feed/hooks/useFeed.ts`): maneja las publicaciones cargadas, la paginación, si está cargando, el error, cargar más (de 10 en 10) y mantener igual el like y el número de comentarios entre la tarjeta y el detalle.
 
@@ -103,8 +106,8 @@ npx playwright install chromium
 |---|---|
 | `app` | Solo las rutas de Next.js. `(auth)` es login, registro y recuperar contraseña; `(app)` son las privadas con la barra; `(admin)` es el panel de administración; `(onboarding)` es el onboarding sin barra. |
 | `components` | Componentes reutilizables de interfaz (Button, InputText, Navbar, Alert, EmptyState, LoadingState, ErrorState, ConfirmModal…). |
-| `features` | El código de cada funcionalidad: `auth`, `feed`, `groups`, `profile`, `admin`, `garage`, `build`, `shop`, `notifications` y `settings`. |
-| `shared` | Lo que usan varias partes: `api.ts`, `session.ts`, los stores de Zustand, los enlaces de la barra y los tipos. |
+| `features` | El código de cada funcionalidad: `auth`, `feed`, `groups`, `profile`, `admin`, `garage`, `build`, `shop`, `cart`, `orders`, `notifications` y `settings`. |
+| `shared` | Lo que usan varias partes: `api.ts`, `session.ts`, los stores de Zustand (`session.store.ts`, `toast.store.ts`), los enlaces de la barra y los tipos. |
 | `e2e` | Las pruebas de Playwright. |
 | `styles` | Los estilos globales (`globals.css`). |
 
