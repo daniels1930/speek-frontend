@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Car, Heart, Motorbike, User } from "lucide-react";
 import type { ShowcaseCardData } from "../types";
 
@@ -15,18 +15,33 @@ type ShowcaseCardProps = {
   isHighlighted?: boolean;
 };
 
-// Photo card with the number, the vehicle type and a glass panel with the details
+// Figma "Fade" layer of the card, plus the red one of the highlighted card
+const FADE = "linear-gradient(to bottom, rgb(6 6 8 / 0.45) 0%, rgb(6 6 8 / 0) 30%, rgb(6 6 8 / 0.15) 55%, rgb(6 6 8 / 0.92) 100%)";
+const RED_FADE = "linear-gradient(to bottom, rgb(232 0 28 / 0) 35%, rgb(232 0 28 / 0.78) 100%)";
+
+// Figma card (01 · Home): photo, number + type badge on top and a glass "Info" panel with the details
 export default function ShowcaseCard({ card, index, className = "", isHighlighted = false }: ShowcaseCardProps) {
   // Seed photos point to example domains that do not exist: if the photo fails, use the Figma one
   const [photo, setPhoto] = useState(card.photo || card.fallbackPhoto);
+
+  // The <img> can fail before React is ready (then onError never runs), so the browser also tests the photo here
+  useEffect(() => {
+    if (!card.photo) return;
+    const probe = new window.Image();
+    probe.onerror = () => setPhoto(card.fallbackPhoto);
+    probe.src = card.photo;
+    return () => {
+      probe.onerror = null;
+    };
+  }, [card.photo, card.fallbackPhoto]);
   const isMoto = card.type === "moto";
   const TypeIcon = isMoto ? Motorbike : Car;
 
   return (
     <Link
       href={card.href}
-      className={`group relative flex min-h-[300px] flex-col justify-end overflow-hidden rounded-box border p-3 transition ${
-        isHighlighted ? "border-primary" : "border-white/8 hover:border-white/20"
+      className={`group relative isolate flex min-h-[300px] flex-col justify-between overflow-hidden rounded-2xl border px-3 pt-4 pb-3 transition ${
+        isHighlighted ? "border-primary" : "border-base-300 hover:border-white/20"
       } ${className}`}
     >
       <Image
@@ -34,45 +49,41 @@ export default function ShowcaseCard({ card, index, className = "", isHighlighte
         alt={card.title}
         fill
         sizes="(min-width: 1024px) 40vw, 100vw"
+        // Backend photos load straight from their host, like the probe above
+        unoptimized={photo.startsWith("http")}
         onError={() => setPhoto(card.fallbackPhoto)}
-        className="object-cover transition duration-500 group-hover:scale-[1.03]"
+        className="-z-10 object-cover transition duration-500 group-hover:scale-[1.03]"
       />
-      <span aria-hidden className="absolute inset-0 bg-linear-to-b from-black/30 via-transparent to-black/70" />
+      <span aria-hidden className="absolute inset-0 -z-10" style={{ background: isHighlighted ? `${FADE}, ${RED_FADE}` : FADE }} />
 
-      <span className="absolute top-3 left-4 font-display text-lg font-bold italic">
-        {String(index + 1).padStart(2, "0")}
-      </span>
-      <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-md bg-base-100/60 px-2 py-1 text-[10px] font-semibold tracking-[0.12em] uppercase backdrop-blur">
-        <TypeIcon aria-hidden size={12} />
-        {isMoto ? "Motorcycle" : "Car"}
+      <span className="flex items-center justify-between px-1.5">
+        <span className="font-display text-xl leading-none font-bold italic">{String(index + 1).padStart(2, "0")}</span>
+        <span className="flex h-6 items-center gap-1 rounded-[2px] bg-base-content/24 px-2 text-xs font-semibold tracking-[0.08em] uppercase">
+          <TypeIcon aria-hidden size={16} />
+          {isMoto ? "Motorcycle" : "Car"}
+        </span>
       </span>
 
-      {/* Glass panel: blurred, red when the card is highlighted */}
-      <span
-        className={`relative flex flex-col gap-1 rounded-[14px] border p-4 backdrop-blur-xl ${
-          isHighlighted ? "border-white/15 bg-primary/45" : "border-white/10 bg-base-100/45"
-        }`}
-      >
-        <span className="font-display text-xl leading-tight font-semibold uppercase lg:text-2xl">{card.title}</span>
-        <span className="text-xs text-base-content/70">{card.subtitle}</span>
-        {card.highlight && (
-          <span
-            className={`mt-2 text-[11px] font-semibold tracking-[0.08em] uppercase ${
-              isHighlighted ? "text-base-content" : "text-primary"
-            }`}
-          >
-            {card.highlight}
-          </span>
-        )}
-        <span className="mt-2 flex items-center justify-between text-xs text-base-content/80">
-          <span className="flex items-center gap-2">
-            <span className="flex size-6 items-center justify-center rounded-full bg-base-100/70">
-              <User aria-hidden size={12} />
+      {/* Glass panel of the Figma: dark 28% + white 6%, 24 px blur and a light border */}
+      <span className="flex flex-col gap-1.5 rounded-xl border border-white/12 bg-[linear-gradient(rgb(255_255_255/0.06),rgb(255_255_255/0.06)),rgb(15_15_20/0.28)] px-4 pt-3.5 pb-3.5 backdrop-blur-[24px]">
+        <span className="font-display text-2xl leading-tight font-semibold uppercase lg:text-[32px] lg:leading-10">{card.title}</span>
+        <span className="text-sm text-base-content/70">{card.subtitle}</span>
+        <span className="mt-1.5 flex items-end justify-between gap-4">
+          <span className="flex flex-col gap-2">
+            {card.highlight && (
+              <span className={`font-display text-[13px] font-medium tracking-[0.04em] uppercase ${isHighlighted ? "text-base-content" : "text-primary"}`}>
+                {card.highlight}
+              </span>
+            )}
+            <span className="flex items-center gap-2 text-xs font-medium tracking-[0.01em] text-base-content/70">
+              <span className="flex size-6 items-center justify-center rounded-full bg-base-300">
+                <User aria-hidden size={16} className="text-base-content/70" />
+              </span>
+              @{card.username}
             </span>
-            @{card.username}
           </span>
-          <span className="flex items-center gap-1.5" aria-label={`${card.likes} likes`}>
-            <Heart aria-hidden size={16} />
+          <span className="flex h-9 items-center gap-1 px-2 text-sm text-base-content/70" aria-label={`${card.likes} likes`}>
+            <Heart aria-hidden size={20} />
             {card.likes}
           </span>
         </span>
