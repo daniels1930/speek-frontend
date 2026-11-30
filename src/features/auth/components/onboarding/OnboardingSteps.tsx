@@ -141,7 +141,7 @@ export function RideStep({ choice, onChoose, error }: RideStepProps) {
       </div>
 
       <div role="radiogroup" aria-label="What do you ride?" className="grid gap-4 sm:grid-cols-3 lg:contents">
-        {CHOICES.map((item) => {
+        {CHOICES.map((item, index) => {
           const isSelected = choice === item.value;
           return (
             <button
@@ -150,22 +150,44 @@ export function RideStep({ choice, onChoose, error }: RideStepProps) {
               role="radio"
               aria-checked={isSelected}
               onClick={() => onChoose(item.value)}
-              className={`group flex cursor-pointer flex-col gap-3 rounded-box border bg-base-200/90 p-3 text-left shadow-[0_24px_60px_rgb(0_0_0/0.5)] backdrop-blur transition hover:-translate-y-1 lg:w-[300px] ${item.position} ${
-                isSelected ? "border-primary shadow-[0_0_0_1px_var(--color-primary),0_24px_60px_rgb(0_0_0/0.5)]" : "border-white/10"
-              }`}
+              className={`group cursor-pointer text-left outline-none lg:w-[300px] ${item.position} ${isSelected ? "z-10" : ""}`}
             >
-              <Image src={item.image} alt="" width={290} height={196} className="aspect-[3/2] w-full rounded-[12px] object-cover" />
-              <span className="flex items-center justify-between px-1">
-                <span className="flex items-center gap-2 text-lg font-semibold">
-                  {item.icon}
-                  {item.label}
-                </span>
+              {/* Each card floats on its own rhythm */}
+              <span className="onb-card-float block" style={{ animationDelay: `${index * -1.3}s` }}>
+                {/* Hover or selected: the card jumps up, grows, straightens and glows red */}
                 <span
-                  aria-hidden
-                  className={`size-5 rounded-full border ${isSelected ? "border-primary bg-primary" : "border-white/40"}`}
-                />
+                  className={`flex flex-col gap-3 rounded-box border bg-base-200/90 p-3 backdrop-blur transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(.3,1.6,.5,1)] group-hover:-translate-y-7 group-hover:scale-[1.07] group-focus-visible:-translate-y-7 group-focus-visible:scale-[1.07] motion-reduce:transition-none ${
+                    isSelected
+                      ? "-translate-y-9 scale-[1.1] border-primary shadow-[0_0_0_1px_var(--color-primary),0_0_60px_rgb(232_0_28/0.45),0_40px_80px_rgb(0_0_0/0.6)]"
+                      : "border-white/10 shadow-[0_24px_60px_rgb(0_0_0/0.5)] group-hover:border-white/30 group-hover:shadow-[0_0_40px_rgb(232_0_28/0.25),0_40px_80px_rgb(0_0_0/0.6)]"
+                  }`}
+                >
+                  <span className="block overflow-hidden rounded-[12px]">
+                    <Image
+                      src={item.image}
+                      alt=""
+                      width={290}
+                      height={196}
+                      className={`aspect-[3/2] w-full object-cover transition-transform duration-700 group-hover:scale-110 ${isSelected ? "scale-110" : ""}`}
+                    />
+                  </span>
+                  <span className="flex items-center justify-between px-1">
+                    <span className="flex items-center gap-2 text-lg font-semibold">
+                      {item.icon}
+                      {item.label}
+                    </span>
+                    <span
+                      aria-hidden
+                      className={`flex size-5 items-center justify-center rounded-full border transition-transform duration-300 ${
+                        isSelected ? "scale-125 border-primary bg-primary" : "border-white/40"
+                      }`}
+                    >
+                      {isSelected && <span className="size-2 rounded-full bg-white" />}
+                    </span>
+                  </span>
+                  <span className="px-1 pb-1 text-sm text-base-content/70">{item.text}</span>
+                </span>
               </span>
-              <span className="px-1 pb-1 text-sm text-base-content/70">{item.text}</span>
             </button>
           );
         })}

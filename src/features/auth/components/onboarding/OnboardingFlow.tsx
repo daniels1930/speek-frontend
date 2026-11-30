@@ -139,6 +139,7 @@ function OnboardingAnimations() {
         .onb-drift { animation: onb-drift 9s ease-in-out infinite alternate; }
         .onb-float { animation: onb-float 6s ease-in-out infinite alternate; }
         .onb-float-slow { animation: onb-float 8s ease-in-out -3s infinite alternate-reverse; }
+        .onb-card-float { animation: onb-card-float 3.6s ease-in-out infinite alternate; }
       }
       /* "Let me glow": a light that travels around the button border on hover */
       @property --onb-glow-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
@@ -153,6 +154,7 @@ function OnboardingAnimations() {
       .onb-glow:hover::after, .onb-glow:focus-visible::after { opacity: 1; }
       @keyframes onb-glow-spin { to { --onb-glow-angle: 360deg; } }
       @keyframes onb-drift { 0% { transform: translate(-4%, 0) scale(1) } 50% { transform: translate(4%, -5%) scale(1.08) } 100% { transform: translate(0, 4%) scale(0.96) } }
+      @keyframes onb-card-float { from { transform: translate3d(0, 0, 0) } to { transform: translate3d(0, -16px, 0) } }
       @keyframes onb-float { from { transform: translate3d(0, 0, 0) rotate(-4deg) } to { transform: translate3d(22px, -20px, 0) rotate(3deg) } }
       @keyframes onb-fade { from { opacity: 0 } to { opacity: 1 } }
       @keyframes onb-slide { from { opacity: 0; transform: translateX(-60px) } to { opacity: 1; transform: none } }
