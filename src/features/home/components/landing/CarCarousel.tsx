@@ -23,10 +23,10 @@ function offsetFromActive(index: number, active: number) {
   return offset;
 }
 
-// Each step back the card moves aside, goes deeper, turns towards the centre and gets smaller
+// Each step back the card moves aside, goes deeper, turns towards the centre, gets smaller and blurrier
 function cardTransform(offset: number) {
   const distance = Math.abs(offset);
-  return `translateX(calc(${offset} * var(--step))) translateZ(${-distance * 180}px) rotateY(${-offset * 26}deg) scale(${1 - distance * 0.12})`;
+  return `translateX(calc(${offset} * var(--step))) translateZ(${-distance * 240}px) rotateY(${-offset * 24}deg) scale(${1 - distance * 0.2})`;
 }
 
 // Figma Landing v2 · Straight from the garage: 3D carousel (reference: helmets one in front, the rest behind).
@@ -55,7 +55,7 @@ export default function CarCarousel() {
       </div>
 
       <div
-        className="relative mx-auto flex w-full max-w-392 items-center justify-center [--card:220px] [--step:150px] [perspective:1600px] sm:[--card:280px] sm:[--step:230px] lg:[--card:340px] lg:[--step:300px]"
+        className="relative mx-auto flex w-full max-w-392 items-center justify-center [--card:220px] [--step:190px] [perspective:1600px] sm:[--card:280px] sm:[--step:300px] lg:[--card:340px] lg:[--step:400px]"
         onPointerEnter={() => (paused.current = true)}
         onPointerLeave={() => (paused.current = false)}
       >
@@ -67,8 +67,13 @@ export default function CarCarousel() {
               <li
                 key={car.name}
                 aria-hidden={!isFront}
-                className="absolute inset-0 transition-[transform,opacity] duration-700 ease-out motion-reduce:transition-none"
-                style={{ transform: cardTransform(offset), zIndex: 10 - Math.abs(offset), opacity: Math.abs(offset) > 2 ? 0 : 1 }}
+                className="absolute inset-0 transition-[transform,opacity,filter] duration-700 ease-out motion-reduce:transition-none"
+                style={{
+                  transform: cardTransform(offset),
+                  zIndex: 10 - Math.abs(offset),
+                  opacity: Math.abs(offset) > 2 ? 0 : 1 - Math.abs(offset) * 0.15,
+                  filter: isFront ? "none" : `blur(${Math.abs(offset) * 2.5}px)`,
+                }}
               >
                 <Link
                   href={isFront ? "/register" : "#"}
@@ -80,9 +85,9 @@ export default function CarCarousel() {
                       setActive(index);
                     }
                   }}
-                  className="group flex flex-col gap-4"
+                  className="group flex flex-col gap-4 transition-transform duration-500 ease-out hover:-translate-y-5 motion-reduce:hover:translate-y-0"
                 >
-                  <span className="relative block aspect-[340/470] overflow-hidden rounded-selector shadow-[0_30px_60px_rgb(0_0_0/0.6)]">
+                  <span className="relative block aspect-[340/470] overflow-hidden rounded-selector shadow-[0_30px_60px_rgb(0_0_0/0.6)] transition-shadow duration-500 group-hover:shadow-[0_50px_80px_rgb(0_0_0/0.75)]">
                     <Image
                       src={car.photo}
                       alt={car.name}
@@ -106,10 +111,10 @@ export default function CarCarousel() {
           })}
         </ul>
 
-        <button type="button" onClick={() => move(-1)} aria-label="Previous build" className="absolute left-5 z-20 flex size-12 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-base-100/50 backdrop-blur hover:bg-base-200 lg:left-14">
+        <button type="button" onClick={() => move(-1)} aria-label="Previous build" className="absolute left-5 z-20 hidden size-12 sm:flex cursor-pointer items-center justify-center rounded-full border border-white/15 bg-base-100/50 backdrop-blur hover:bg-base-200 lg:left-14">
           <ChevronLeft aria-hidden size={20} />
         </button>
-        <button type="button" onClick={() => move(1)} aria-label="Next build" className="absolute right-5 z-20 flex size-12 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-base-100/50 backdrop-blur hover:bg-base-200 lg:right-14">
+        <button type="button" onClick={() => move(1)} aria-label="Next build" className="absolute right-5 z-20 hidden size-12 sm:flex cursor-pointer items-center justify-center rounded-full border border-white/15 bg-base-100/50 backdrop-blur hover:bg-base-200 lg:right-14">
           <ChevronRight aria-hidden size={20} />
         </button>
       </div>
