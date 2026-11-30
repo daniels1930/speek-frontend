@@ -39,11 +39,7 @@ export default function Manifesto() {
 
   return (
     <section className={`${SECTION} flex flex-col gap-4 py-24 lg:py-36`}>
-      <p className="mb-2 flex items-center gap-3 text-sm font-medium tracking-[0.3em] text-base-content/70 uppercase">
-        <span aria-hidden className="size-2 rounded-full bg-primary" />
-        Why Speek
-      </p>
-      <h2 className="flex flex-col font-display text-[clamp(40px,7.4vw,112px)] leading-none font-bold uppercase italic">
+      <h2 className="flex flex-col font-display text-[clamp(34px,5.8vw,88px)] leading-none font-bold uppercase italic">
         {LINES.map((line, index) => (
           <span
             key={line.text}
@@ -60,7 +56,7 @@ export default function Manifesto() {
         ref={(element) => {
           lineRefs.current[LINES.length] = element;
         }}
-        className={`mt-4 font-display text-[clamp(24px,3.7vw,56px)] leading-tight font-bold uppercase italic ${tone(LINES.length)}`}
+        className={`mt-4 font-display text-[clamp(22px,3vw,44px)] leading-tight font-bold uppercase italic ${tone(LINES.length)}`}
       >
         Speek puts your whole build <span className="text-primary">in one place.</span>
       </p>
