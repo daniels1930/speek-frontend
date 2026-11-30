@@ -179,3 +179,23 @@ Rutas: `/feed`, `/posts/new`, `/posts/[id]`, `/saved`, `/discover`, `/search`, `
 ### Sofía — Sesión, tienda, notificaciones y configuración
 
 Rutas: `/shop`, `/shop/[id]`, `/cart`, `/checkout`, `/orders`, `/orders/[id]`, `/notifications`, `/settings`. También el store de sesión con Zustand y el control de rutas por rol.
+
+#### Funcionalidades y cómo validarlas
+
+| Funcionalidad | Ruta | Endpoints del backend | Cómo validarla |
+|---|---|---|---|
+| Catálogo y detalle de tienda | `/shop`, `/shop/[id]` | `GET /product`, `GET /product/:id`, `GET /product-categories`, `GET /product-photos/product/:id`, `GET /modifications/product/:id` | Filtrar por categoría, tipo de vehículo y búsqueda con debounce; abrir un producto, ver galería y builds que usan la pieza, y pulsar "Add to cart" |
+| Carrito y resumen de compra | `/cart`, `/checkout` | `GET /cart/me`, `POST /cart`, `PATCH /cart/:id`, `DELETE /cart/:id`, `GET /orders/checkout-preview`, `POST /orders` | Cambiar cantidades con `−` / `+`, eliminar con la papelera, abrir el modal "PAY FOR THE CART", verificar el total oficial del servidor y confirmar con "Confirm purchase" |
+| Mis pedidos y detalle | `/orders`, `/orders/[id]` | `GET /orders/me`, `GET /orders/:id` | Revisar el listado con badges de estado (`pending`, `completed`, `cancelled`), paginar con "Load more orders" y abrir el detalle con los ítems y `price_at_purchase` |
+| Notificaciones | `/notifications` | `GET /notifications`, `PATCH /notifications/:id` | Ver el punto naranja en la campana cuando hay no leídas, filtrar entre "All" y "Unread", pulsar una notificación para marcarla como leída y navegar a su destino, o pulsar "Mark all as read" |
+| Configuración de cuenta | `/settings` | `GET /users/me`, `PATCH /users/me/email`, `PATCH /users/me/password`, `PATCH /users/me/notification-settings`, `PATCH /users/me/privacy`, `POST /users/me/close` | Cambiar correo o contraseña validando la contraseña actual (`"Wrong current password"` en 401 sin cerrar sesión), activar/desactivar switches con actualización optimista, o cerrar cuenta desde "Danger zone" |
+
+Pruebas E2E (`e2e/shop.spec.ts`), con el backend corriendo en local y el seed cargado:
+
+| Prueba | Qué comprueba |
+|---|---|
+| Compra de punta a punta | Con la sesión del `storageState` (`santi_dream`), cuenta los pedidos actuales en `/orders`, vacía cualquier carrito previo, entra a `/shop`, agrega un producto, va a `/cart`, guarda el nombre del producto y el total del resumen, confirma con `"Confirm purchase"`, verifica en `/orders/[id]` que muestre el mismo producto, que `data-testid="order-total"` coincida con el total de `/cart` y que `data-testid="order-status"` sea exactamente `"pending"`, comprueba que el carrito quedó vacío (`GET /cart/me` y EmptyState en `/cart`) y verifica en `/orders` que haya exactamente una tarjeta más |
+| Pedido inexistente (`/orders/999999`) | Muestra el estado `"Order not found"` |
+| Pedido de otro usuario (`/orders/1`) | Con `santi_dream`, visitar el pedido de `juanes_z` muestra `"Order not found"` y no filtra totales, estado ni productos |
+| Checkout con carrito vacío | Con el carrito vacío, visitar `/checkout` redirige automáticamente a `/cart` |
+| Navegación protegida de la tienda | Sin sesión (`storageState` vacío), visitar `/cart` y `/orders` redirige automáticamente a `/login` |
