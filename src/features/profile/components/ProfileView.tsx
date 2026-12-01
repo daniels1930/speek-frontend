@@ -185,7 +185,12 @@ export default function ProfileView({ profile, isOwner, followButton, followersC
               ) : (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {profile.posts.map((post) => (
-                    <PostTile key={post.id} post={post} authorName={profile.name} />
+                    <PostTile
+                      key={post.id}
+                      post={post}
+                      authorId={profile.id}
+                      authorName={profile.name}
+                    />
                   ))}
                 </div>
               )}

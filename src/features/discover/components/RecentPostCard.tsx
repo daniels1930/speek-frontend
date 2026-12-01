@@ -1,5 +1,6 @@
 import Avatar from "@/components/avatar";
 import { Card } from "@/components/Card";
+import UserProfileLink from "@/components/UserProfileLink";
 import PhotoCarousel from "@/features/feed/components/PhotoCarousel";
 import type { RecentPost } from "../types";
 
@@ -30,12 +31,15 @@ export default function RecentPostCard({ post }: RecentPostCardProps) {
       <div className="flex items-center gap-3 p-5">
         <Avatar name={post.user.name} src={post.user.picture} />
         <div className="min-w-0">
-          <p className="truncate font-semibold text-base-content">
+          <UserProfileLink
+            userId={post.user.id}
+            className="truncate font-semibold text-base-content hover:underline"
+          >
             {post.user.name}{" "}
             <span className="text-sm font-normal text-base-content/70">
               @{post.user.username}
             </span>
-          </p>
+          </UserProfileLink>
           <p className="text-sm text-base-content/60">{context}</p>
         </div>
       </div>

@@ -48,6 +48,11 @@ export const profileService = {
     return api.get<Follow[]>(`/followers?follower_user_id=${userId}`);
   },
 
+  /** Follow relation created when someone follows another user */
+  getFollowById(followId: string): Promise<Follow> {
+    return api.get<Follow>(`/followers/${encodeURIComponent(followId)}`);
+  },
+
   /** The follow row between two users, or null if the first one does not follow the second */
   async findFollow(followerId: string, followedId: string): Promise<Follow | null> {
     const rows = await api.get<Follow[]>(`/followers?follower_user_id=${followerId}&followed_user_id=${followedId}`);

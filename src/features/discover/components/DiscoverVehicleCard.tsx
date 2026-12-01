@@ -3,6 +3,7 @@ import { Bike, Car } from "lucide-react";
 import Avatar from "@/components/avatar";
 import { Card } from "@/components/Card";
 import CardMedia from "@/components/CardMedia";
+import UserProfileLink from "@/components/UserProfileLink";
 import type { VehicleSummary } from "@/features/feed/types";
 
 type DiscoverVehicleCardProps = {
@@ -18,11 +19,13 @@ export default function DiscoverVehicleCard({
     .join(" ");
 
   return (
-    <Link
-      href={`/vehicles/${encodeURIComponent(vehicle.id)}`}
-      className="block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-    >
-      <Card className="flex h-full flex-col">
+    <div className="relative block h-full rounded-xl">
+      <Link
+        href={`/vehicles/${encodeURIComponent(vehicle.id)}`}
+        aria-label={`View ${vehicleName}`}
+        className="absolute inset-0 z-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      />
+      <Card className="pointer-events-none relative z-10 flex h-full flex-col">
         <CardMedia
           src={vehicle.photo}
           alt={vehicle.name ?? vehicleName}
@@ -43,7 +46,10 @@ export default function DiscoverVehicleCard({
                 .join(" · ")}
             </p>
           </div>
-          <div className="mt-auto flex min-w-0 items-center gap-2.5">
+          <UserProfileLink
+            userId={vehicle.user.id}
+            className="pointer-events-auto relative z-20 mt-auto flex min-w-0 items-center gap-2.5 hover:underline"
+          >
             <Avatar
               name={vehicle.user.name}
               src={vehicle.user.picture}
@@ -52,9 +58,9 @@ export default function DiscoverVehicleCard({
             <span className="truncate text-sm text-base-content/70">
               @{vehicle.user.username}
             </span>
-          </div>
+          </UserProfileLink>
         </div>
       </Card>
-    </Link>
+    </div>
   );
 }

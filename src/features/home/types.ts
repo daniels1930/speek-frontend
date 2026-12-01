@@ -42,6 +42,7 @@ export type ShowcaseCardData = {
   title: string;
   subtitle: string;
   highlight: string | null;
+  userId: string | null;
   username: string;
   likes: number;
   photo: string | null;

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Trash2 } from "lucide-react";
-import { EmptyState, ErrorState, LoadingState } from "@/components";
+import { EmptyState, ErrorState, LoadingState, UserProfileLink } from "@/components";
 import { useToastStore } from "@/shared/store/toast.store";
 import type { ModerationComment } from "../moderation-types";
 import { moderationService } from "../services/moderation.service";
@@ -111,7 +111,14 @@ export default function CommentsModeration() {
                 {pageComments.map((comment) => (
                   <tr key={comment.id} className="border-t border-white/8">
                     <td className="max-w-[360px] px-4 py-3">{shorten(comment.content)}</td>
-                    <td className="px-4 py-3 font-semibold">@{comment.user.username}</td>
+                    <td className="px-4 py-3 font-semibold">
+                      <UserProfileLink
+                        userId={comment.user.id}
+                        className="hover:underline"
+                      >
+                        @{comment.user.username}
+                      </UserProfileLink>
+                    </td>
                     <td className="max-w-[260px] px-4 py-3 text-base-content/75">
                       pub-{comment.post.id} · {shorten(comment.post.description, 40)}
                     </td>

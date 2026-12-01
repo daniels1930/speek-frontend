@@ -1,5 +1,5 @@
 import { Heart } from "lucide-react";
-import { Avatar } from "@/components";
+import { Avatar, UserProfileLink } from "@/components";
 import { shortAgo } from "@/shared/lib/time";
 import type { Answer } from "../types";
 
@@ -47,9 +47,12 @@ export default function AnswerItem({
           }`}
         >
           <p className="flex flex-wrap items-center gap-2">
-            <span className="text-sm leading-5 font-semibold tracking-[0.14px]">
+            <UserProfileLink
+              userId={answer.user.id}
+              className="text-sm leading-5 font-semibold tracking-[0.14px] hover:underline"
+            >
               {answer.user.name}
-            </span>
+            </UserProfileLink>
             {answer.is_owner && (
               <span className="flex h-6 items-center rounded-selector border border-base-300 bg-neutral px-2 text-xs leading-4 font-semibold tracking-[0.96px] text-neutral-content uppercase">
                 Owner

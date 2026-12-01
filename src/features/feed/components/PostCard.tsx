@@ -4,6 +4,7 @@ import { Bike, Bookmark, Car, Heart, MessageCircle, Share2 } from "lucide-react"
 import Avatar from "@/components/avatar";
 import { Card } from "@/components/Card";
 import ListItem from "@/components/ListItem";
+import UserProfileLink from "@/components/UserProfileLink";
 import type { Post } from "../types";
 import PhotoCarousel from "./PhotoCarousel";
 
@@ -38,12 +39,16 @@ export default function PostCard({ post, onOpen, footer }: PostCardProps) {
           className="p-5"
           leading={<Avatar name={user.name} src={user.picture} />}
           title={
-            <>
+            <UserProfileLink
+              userId={user.id}
+              onClick={(event) => event.stopPropagation()}
+              className="hover:underline"
+            >
               {user.name}{" "}
               <span className="text-xs font-medium tracking-[0.12px] text-base-content/70">
                 @{user.username}
               </span>
-            </>
+            </UserProfileLink>
           }
           subtitle={meta}
         />

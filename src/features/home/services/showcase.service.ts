@@ -73,6 +73,7 @@ function toFeaturedCard(car: ShowcaseCar, index: number): ShowcaseCardData {
     title: [car.model, car.year].filter(Boolean).join(" · "),
     subtitle: [car.brand, plural(car.modifications?.length ?? 0, "mod"), car.name].filter(Boolean).join(" · "),
     highlight: [car.potence, mods[0]].filter(Boolean).join(" · ") || null,
+    userId: car.user.id,
     username: car.user.username,
     likes: car.saves_count ?? 0,
     photo: car.photo,
@@ -90,6 +91,7 @@ function toBuildCard(car: ShowcaseCar, index: number): ShowcaseCardData {
     title: [car.name ?? car.brand, car.model].filter(Boolean).join(" · "),
     subtitle: `${plural(mods.length, "mod")} · ${updatedAgo(car.created_at)}`,
     highlight: mods.slice(0, 2).join(" · ") || null,
+    userId: car.user.id,
     username: car.user.username,
     likes: car.likes_count ?? 0,
     photo: car.photo,
@@ -101,7 +103,7 @@ function toBuildCard(car: ShowcaseCar, index: number): ShowcaseCardData {
 // fill the empty spots so the section looks like the design. They open Discover, not a real vehicle
 const example = (
   id: string, type: ShowcaseCardData["type"], title: string, subtitle: string, highlight: string, username: string, likes: number, photo: string,
-): ShowcaseCardData => ({ id: `figma-${id}`, href: "/discover", type, title, subtitle, highlight, username, likes, photo: null, fallbackPhoto: `/images/landing/${photo}.jpg` });
+): ShowcaseCardData => ({ id: `figma-${id}`, href: "/discover", type, title, subtitle, highlight, userId: null, username, likes, photo: null, fallbackPhoto: `/images/landing/${photo}.jpg` });
 
 export const FIGMA_EXAMPLES: Record<"featured" | "builds", ShowcaseCardData[]> = {
   featured: [

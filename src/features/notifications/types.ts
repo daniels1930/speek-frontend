@@ -23,13 +23,18 @@ export interface NotificationItem {
   is_read: boolean;
 }
 
-/** Resuelve la ruta de destino según reference_type y reference_id */
+/** Resuelve destinos directos; las relaciones de seguidores se resuelven desde la vista. */
 export function getNotificationHref(
-  notification: Pick<NotificationItem, "reference_type" | "reference_id">,
+  notification: Pick<
+    NotificationItem,
+    "type" | "reference_type" | "reference_id"
+  >,
 ): string | null {
   if (!notification.reference_id) return null;
 
   if (notification.reference_type === "user") {
+    // For new_follower, reference_id is the follow relation ID, not a user ID.
+    if (notification.type === "new_follower") return null;
     return `/users/${notification.reference_id}`;
   }
 
@@ -39,4 +44,19 @@ export function getNotificationHref(
 
   // Para "question" el reference_id es el id de la pregunta (no el car_id), por lo que no navega
   return null;
+}
+
+export function canNavigateNotification(
+  notification: Pick<
+    NotificationItem,
+    "type" | "reference_type" | "reference_id"
+  >,
+): boolean {
+  if (notification.type === "new_follower") {
+    return (
+      notification.reference_type === "user" &&
+      Boolean(notification.reference_id)
+    );
+  }
+  return Boolean(getNotificationHref(notification));
 }

@@ -11,7 +11,7 @@ import {
 import { Card } from "@/components/Card";
 import { timeAgo } from "@/shared/lib/time";
 import {
-  getNotificationHref,
+  canNavigateNotification,
   type NotificationItem,
   type NotificationType,
 } from "../types";
@@ -60,8 +60,8 @@ export default function NotificationItemCard({
 }: NotificationItemCardProps) {
   const { Icon, colorClass } = getNotificationIcon(notification.type);
   const isUnread = !notification.is_read;
-  const href = getNotificationHref(notification);
-  const isInteractive = isUnread || Boolean(href);
+  const canNavigate = canNavigateNotification(notification);
+  const isInteractive = isUnread || canNavigate;
 
   return (
     <Card
@@ -115,7 +115,7 @@ export default function NotificationItemCard({
             )
           )}
 
-          {href && (
+          {canNavigate && (
             <ChevronRight
               className="size-4 text-base-content/45"
               aria-hidden="true"

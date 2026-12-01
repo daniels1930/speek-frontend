@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CircleCheck, Search, X } from "lucide-react";
-import { Avatar, EmptyState, ErrorState, LoadingState } from "@/components";
+import { Avatar, EmptyState, ErrorState, LoadingState, UserProfileLink } from "@/components";
 import { selectUser, useSessionStore } from "@/shared/store/session.store";
 import { useToastStore } from "@/shared/store/toast.store";
 import { adminUsersService } from "../services/admin-users.service";
@@ -215,10 +215,13 @@ export default function AdminUsersPanel() {
                         <div className="flex items-center gap-3">
                           <Avatar name={user.name} src={user.picture} />
                           <div className="flex flex-col">
-                            <span className="font-semibold">
+                            <UserProfileLink
+                              userId={user.id}
+                              className="font-semibold hover:underline"
+                            >
                               {user.name}
                               {isSelf && " (you)"}
-                            </span>
+                            </UserProfileLink>
                             <span className="text-xs text-base-content/60">@{user.username}</span>
                           </div>
                         </div>
@@ -250,10 +253,13 @@ export default function AdminUsersPanel() {
                   <div className="flex items-center gap-3">
                     <Avatar name={user.name} src={user.picture} />
                     <div className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate font-semibold">
+                      <UserProfileLink
+                        userId={user.id}
+                        className="truncate font-semibold hover:underline"
+                      >
                         {user.name}
                         {isSelf && " (you)"}
-                      </span>
+                      </UserProfileLink>
                       <span className="truncate text-xs text-base-content/60">@{user.username}</span>
                     </div>
                     <UserActionsMenu user={user} isSelf={isSelf} onAction={openAction} />

@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Trash2 } from "lucide-react";
-import { EmptyState, ErrorState, LoadingState } from "@/components";
+import { EmptyState, ErrorState, LoadingState, UserProfileLink } from "@/components";
 import { useToastStore } from "@/shared/store/toast.store";
 import type { ModerationPost } from "../moderation-types";
 import { moderationService } from "../services/moderation.service";
@@ -158,7 +158,14 @@ export default function PostsModeration() {
                 {pagePosts.map((post) => (
                   <tr key={post.id} className="border-t border-white/8">
                     <td className="max-w-[380px] px-4 py-3">{shorten(post.description)}</td>
-                    <td className="px-4 py-3 font-semibold">@{post.user.username}</td>
+                    <td className="px-4 py-3 font-semibold">
+                      <UserProfileLink
+                        userId={post.user.id}
+                        className="hover:underline"
+                      >
+                        @{post.user.username}
+                      </UserProfileLink>
+                    </td>
                     <td className="px-4 py-3 text-base-content/75">{contextOf(post)}</td>
                     <td className="px-4 py-3 text-xs whitespace-nowrap text-base-content/70">{moderationDate.format(new Date(post.created_at))}</td>
                     <td className="px-4 py-3">{post.likes_count ?? 0}</td>

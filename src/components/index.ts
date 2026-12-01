@@ -17,3 +17,4 @@ export { PagePlaceholder } from "./page-placeholder";
 export { default as Pagination } from "./pagination";
 export { Toaster } from "./toaster";
 export { default as UserMenu, type UserMenuItem } from "./user-menu";
+export { default as UserProfileLink } from "./UserProfileLink";
