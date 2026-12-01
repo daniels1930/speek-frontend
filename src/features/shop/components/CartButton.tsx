@@ -40,6 +40,8 @@ export default function CartButton({ count }: CartButtonProps) {
 
   const visibleCount = count ?? (cartHasHydrated ? storeCount : 0);
 
+  if (sessionHydrated && !isAuthenticated) return null;
+
   return (
     <Link
       href="/cart"

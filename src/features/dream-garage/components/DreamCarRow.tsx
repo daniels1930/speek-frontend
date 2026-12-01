@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import UserProfileLink from "@/components/UserProfileLink";
 import ColorDot from "@/features/garage/components/ColorDot";
 import VehiclePhoto from "@/features/garage/components/VehiclePhoto";
 import { vehicleName } from "@/features/garage/utils";
@@ -55,9 +56,12 @@ export default function DreamCarRow({
           <span className="font-display text-2xl leading-[30px] font-semibold text-primary">
             {car.mods_count} {car.mods_count === 1 ? "mod" : "mods"}
           </span>
-          <span className="truncate text-sm text-base-content/70">
+          <UserProfileLink
+            userId={car.user.id}
+            className="pointer-events-auto relative z-10 truncate text-sm text-base-content/70 hover:underline"
+          >
             @{car.user.username}
-          </span>
+          </UserProfileLink>
         </p>
         <span
           aria-hidden

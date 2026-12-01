@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Building2, UserRound } from "lucide-react";
 import Avatar from "@/components/avatar";
 import { Card } from "@/components/Card";
+import UserProfileLink from "@/components/UserProfileLink";
 import { EmptyState } from "@/components/empty-state";
 import { discoverService } from "../services/discover.service";
 import type { DiscoverSearchResponse } from "../types";
@@ -59,23 +60,30 @@ function getErrorMessage(error: unknown): string {
 }
 
 function SearchUserCard({
+  userId,
   name,
   username,
   picture,
 }: {
+  userId: string;
   name: string;
   username: string;
   picture: string | null;
 }) {
   return (
-    <Card className="flex items-center gap-3 p-4">
-      <Avatar name={name} src={picture} />
-      <div className="min-w-0">
-        <h3 className="truncate font-semibold text-base-content">{name}</h3>
-        <p className="truncate text-sm text-base-content/65">@{username}</p>
-      </div>
-      <UserRound className="ml-auto size-5 shrink-0 text-base-content/50" aria-hidden="true" />
-    </Card>
+    <UserProfileLink
+      userId={userId}
+      className="block rounded-box focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    >
+      <Card className="flex items-center gap-3 p-4 hover:bg-base-200">
+        <Avatar name={name} src={picture} />
+        <div className="min-w-0">
+          <h3 className="truncate font-semibold text-base-content">{name}</h3>
+          <p className="truncate text-sm text-base-content/65">@{username}</p>
+        </div>
+        <UserRound className="ml-auto size-5 shrink-0 text-base-content/50" aria-hidden="true" />
+      </Card>
+    </UserProfileLink>
   );
 }
 
@@ -315,6 +323,7 @@ export default function SearchResultsPage() {
                       {results.users.map((user) => (
                         <SearchUserCard
                           key={user.id}
+                          userId={user.id}
                           name={user.name}
                           username={user.username}
                           picture={user.picture}

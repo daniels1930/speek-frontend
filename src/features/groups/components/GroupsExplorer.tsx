@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { LogOut, Plus, Search, UsersRound } from "lucide-react";
-import { Button, Card, ConfirmModal, EmptyState, ErrorState, InputText, LoadingState } from "@/components";
+import { Button, Card, ConfirmModal, EmptyState, ErrorState, InputText, LoadingState, UserProfileLink } from "@/components";
 import { selectHasHydrated, selectUser, useSessionStore } from "@/shared/store/session.store";
 import { useToastStore } from "@/shared/store/toast.store";
 import { groupService } from "../services/group.service";
@@ -255,21 +255,27 @@ export default function GroupsExplorer() {
                     </Button>
                   )}
                 </div>
-                <Link
-                  href={`/groups/${encodeURIComponent(group.id)}`}
-                  className="flex flex-1 flex-col gap-3"
-                >
-                  {group.description && (
+                {group.description && (
+                  <Link
+                    href={`/groups/${encodeURIComponent(group.id)}`}
+                    className="flex flex-1 flex-col gap-3"
+                  >
                     <p className="line-clamp-3 text-sm leading-6 text-base-content/70">
                       {group.description}
                     </p>
-                  )}
-                  {group.creator && (
-                    <p className="mt-auto text-xs text-base-content/60">
-                      Created by {group.creator.name}
-                    </p>
-                  )}
-                </Link>
+                  </Link>
+                )}
+                {group.creator && (
+                  <p className="mt-auto text-xs text-base-content/60">
+                    Created by{" "}
+                    <UserProfileLink
+                      userId={group.creator.id}
+                      className="font-semibold hover:underline"
+                    >
+                      {group.creator.name}
+                    </UserProfileLink>
+                  </p>
+                )}
               </Card>
             );
           })}

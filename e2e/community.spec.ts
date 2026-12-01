@@ -110,6 +110,33 @@ test("the full post detail page has a level-one heading", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("the create-post route is not intercepted as a post detail", async ({ page }) => {
+  await page.route("**/post/feed**", (route) =>
+    route.fulfill({ json: paginated([], 1, 0) }),
+  );
+
+  let invalidPostRequests = 0;
+  await page.route(
+    (url) => url.port === "3000" && url.pathname === "/post/new",
+    async (route) => {
+      invalidPostRequests += 1;
+      await route.fulfill({
+        status: 400,
+        json: { message: "The id new is not valid" },
+      });
+    },
+  );
+
+  await page.goto("/feed");
+  await page.getByRole("button", { name: "Create post" }).click();
+
+  await expect(page).toHaveURL(/\/posts\/new$/);
+  await expect(
+    page.getByRole("dialog").getByRole("heading", { name: "Create post" }),
+  ).toBeVisible();
+  expect(invalidPostRequests).toBe(0);
+});
+
 test("a user can like and comment on a post from the feed", async ({ page }) => {
   const post = makePost("42", "A post to discuss");
 

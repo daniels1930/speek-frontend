@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { UserCheck, UserPlus } from "lucide-react";
+import {
+  selectHasHydrated,
+  selectIsAuthenticated,
+  useSessionStore,
+} from "@/shared/store/session.store";
 import { useToastStore } from "@/shared/store/toast.store";
 import { profileService } from "../services/profile.service";
 
@@ -20,12 +26,20 @@ type FollowButtonProps = {
  * Optimistic UI: the button changes right away and goes back if the backend fails.
  */
 export default function FollowButton({ userId, initialFollowId, followBackLabel = false, onChange, size = "md" }: FollowButtonProps) {
+  const router = useRouter();
+  const hasHydrated = useSessionStore(selectHasHydrated);
+  const isAuthenticated = useSessionStore(selectIsAuthenticated);
   const showToast = useToastStore((state) => state.show);
   const [followId, setFollowId] = useState<string | null>(initialFollowId);
   const [isFollowing, setIsFollowing] = useState(Boolean(initialFollowId));
   const [isSending, setIsSending] = useState(false);
 
   async function toggle() {
+    if (!hasHydrated) return;
+    if (!isAuthenticated) {
+      router.push("/login");
+      return;
+    }
     if (isSending) return;
     const wasFollowing = isFollowing;
 
@@ -59,6 +73,7 @@ export default function FollowButton({ userId, initialFollowId, followBackLabel 
     <button
       type="button"
       onClick={toggle}
+      disabled={!hasHydrated || isSending}
       aria-pressed={isFollowing}
       className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-field font-semibold transition active:scale-[0.98] ${sizeClasses} ${
         isFollowing ? "bg-base-300 text-base-content hover:bg-base-300/70" : "bg-base-content text-base-100 hover:bg-base-content/85"

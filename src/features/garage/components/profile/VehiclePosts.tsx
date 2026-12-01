@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { LoadingState } from "@/components/loading-state";
+import UserProfileLink from "@/components/UserProfileLink";
 import { PostDetailModal, type Post } from "@/features/feed";
 import { api } from "@/shared/lib/api";
 import { selectUser, useSessionStore } from "@/shared/store/session.store";
@@ -113,11 +114,13 @@ export default function VehiclePosts({ vehicle }: { vehicle: VehicleProfile }) {
           );
           return (
             <li key={post.id}>
-              <button
-                type="button"
-                onClick={() => openPost(post)}
-                className="group relative flex aspect-square w-full flex-col justify-end overflow-hidden rounded-box bg-base-300 p-4 text-left outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary"
-              >
+              <div className="group relative aspect-square w-full overflow-hidden rounded-box bg-base-300 p-4">
+                <button
+                  type="button"
+                  onClick={() => openPost(post)}
+                  aria-label={`View post by ${post.user.name}`}
+                  className="absolute inset-0 z-0 flex flex-col justify-end p-4 text-left outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary"
+                >
                 {/* VehiclePhoto muestra el ícono si no hay foto o si no carga */}
                 <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-105">
                   <VehiclePhoto
@@ -133,10 +136,14 @@ export default function VehiclePosts({ vehicle }: { vehicle: VehicleProfile }) {
                 <span className="relative line-clamp-2 text-sm leading-5 font-semibold">
                   {post.description || "Photo"}
                 </span>
-                <span className="relative text-xs leading-4 font-medium tracking-[0.12px] text-base-content/70">
+                </button>
+                <UserProfileLink
+                  userId={post.user.id}
+                  className="absolute right-4 bottom-4 z-10 text-xs leading-4 font-medium tracking-[0.12px] text-base-content/70 hover:underline"
+                >
                   @{post.user.username} · {timeAgo(post.created_at)}
-                </span>
-              </button>
+                </UserProfileLink>
+              </div>
             </li>
           );
         })}

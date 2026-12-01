@@ -49,6 +49,8 @@ export default function NotificationBell({ hasUnread }: NotificationBellProps) {
   const showDot =
     hasUnread ?? (notificationsHydrated ? storeHasUnread : false);
 
+  if (sessionHydrated && !isAuthenticated) return null;
+
   return (
     <Link
       href="/notifications"
