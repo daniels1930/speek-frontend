@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Trash2 } from "lucide-react";
-import { Avatar } from "@/components";
+import { Avatar, UserProfileLink } from "@/components";
 import { timeAgo } from "@/shared/lib/time";
 import type { Answer, Question } from "../types";
 import AnswerComposer from "./AnswerComposer";
@@ -99,9 +99,12 @@ export default function QuestionCard({
           size="sm"
         />
         <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
-          <span className="truncate text-sm leading-5 font-semibold tracking-[0.14px]">
+          <UserProfileLink
+            userId={question.from_user.id}
+            className="truncate text-sm leading-5 font-semibold tracking-[0.14px] hover:underline"
+          >
             {question.from_user.name}
-          </span>
+          </UserProfileLink>
           <time
             dateTime={question.created_at}
             className="text-xs leading-4 font-medium tracking-[0.12px] text-base-content/70"

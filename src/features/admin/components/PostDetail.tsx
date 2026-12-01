@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
-import { Avatar, EmptyState, ErrorState, LoadingState } from "@/components";
+import { Avatar, EmptyState, ErrorState, LoadingState, UserProfileLink } from "@/components";
 import { useToastStore } from "@/shared/store/toast.store";
 import type { ModerationComment, ModerationPost } from "../moderation-types";
 import { moderationService } from "../services/moderation.service";
@@ -107,9 +107,12 @@ export default function PostDetail({ postId, onDeleted }: PostDetailProps) {
         <header className="flex items-center gap-3">
           <Avatar name={post.user.name} src={post.user.picture} />
           <div className="flex flex-col">
-            <span className="text-sm font-semibold">
+            <UserProfileLink
+              userId={post.user.id}
+              className="text-sm font-semibold hover:underline"
+            >
               {post.user.name} · @{post.user.username}
-            </span>
+            </UserProfileLink>
             <span className="text-xs text-base-content/60">
               {moderationDate.format(new Date(post.created_at))} · pub-{post.id}
             </span>
@@ -143,7 +146,12 @@ export default function PostDetail({ postId, onDeleted }: PostDetailProps) {
                 <Avatar name={comment.user.name} src={comment.user.picture} />
                 <div className="flex flex-1 flex-col gap-2 rounded-box border border-white/10 p-3">
                   <p className="text-sm">
-                    <span className="font-semibold">{comment.user.name}</span>{" "}
+                    <UserProfileLink
+                      userId={comment.user.id}
+                      className="font-semibold hover:underline"
+                    >
+                      {comment.user.name}
+                    </UserProfileLink>{" "}
                     <span className="text-xs text-base-content/60">{moderationDate.format(new Date(comment.created_at))}</span>
                   </p>
                   <p className="text-sm">{comment.content}</p>

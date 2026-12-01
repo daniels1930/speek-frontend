@@ -24,6 +24,8 @@ import {
   selectUnreadCount,
   useNotificationsStore,
 } from "../store/notifications.store";
+import { profileService } from "@/features/profile/services/profile.service";
+import { useToastStore } from "@/shared/store/toast.store";
 import { getNotificationHref, type NotificationItem } from "../types";
 import NotificationItemCard from "./NotificationItemCard";
 import { NotificationsSkeleton } from "./NotificationsSkeleton";
@@ -54,6 +56,7 @@ export default function NotificationsView() {
 
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const showToast = useToastStore((state) => state.show);
 
   // Refresca la lista cada vez que el usuario entra a la página /notifications
   useEffect(() => {
@@ -80,6 +83,28 @@ export default function NotificationsView() {
     if (!notification.is_read) {
       await markAsRead(notification.id);
     }
+
+    if (
+      notification.type === "new_follower" &&
+      notification.reference_type === "user" &&
+      notification.reference_id
+    ) {
+      try {
+        const follow = await profileService.getFollowById(
+          notification.reference_id,
+        );
+        router.push(`/users/${encodeURIComponent(follow.follower_user.id)}`);
+      } catch (error) {
+        showToast(
+          error instanceof Error
+            ? error.message
+            : "Could not open this follower's profile.",
+          "error",
+        );
+      }
+      return;
+    }
+
     const href = getNotificationHref(notification);
     if (href) {
       router.push(href);

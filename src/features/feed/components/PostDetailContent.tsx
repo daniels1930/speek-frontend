@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { MessageCircle, Send } from "lucide-react";
-import { Alert, Avatar, Button, Card } from "@/components";
+import { Alert, Avatar, Button, Card, UserProfileLink } from "@/components";
 import { useSessionStore } from "@/shared/store/session.store";
 import type { Post } from "../types";
 import LikeButton from "./LikeButton";
@@ -294,7 +294,12 @@ export function PostDetailContent({
                 size="md"
               />
               <div className="min-w-0">
-                <p className="font-semibold">{content.user.name}</p>
+                <UserProfileLink
+                  userId={content.user.id}
+                  className="font-semibold hover:underline"
+                >
+                  {content.user.name}
+                </UserProfileLink>
                 <p className="text-sm text-base-content/70">
                   @{content.user.username}
                   {timeAgo(content.created_at) && ` · ${timeAgo(content.created_at)}`}
@@ -476,7 +481,12 @@ export function PostDetailContent({
                         />
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold">
-                            {comment.user.name}
+                            <UserProfileLink
+                              userId={comment.user.id}
+                              className="hover:underline"
+                            >
+                              {comment.user.name}
+                            </UserProfileLink>
                             <span className="ml-2 font-normal text-base-content/60">
                               @{comment.user.username}
                               {timeAgo(comment.created_at) &&
@@ -568,7 +578,12 @@ export function PostDetailContent({
                                   />
                                   <div className="min-w-0">
                                     <p className="text-sm font-semibold">
-                                      {reply.user.name}
+                                      <UserProfileLink
+                                        userId={reply.user.id}
+                                        className="hover:underline"
+                                      >
+                                        {reply.user.name}
+                                      </UserProfileLink>
                                       <span className="ml-2 font-normal text-base-content/60">
                                         @{reply.user.username}
                                         {timeAgo(reply.created_at) &&

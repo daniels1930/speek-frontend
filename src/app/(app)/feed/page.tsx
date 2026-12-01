@@ -45,7 +45,6 @@ export default function FeedPage() {
               Follow the progress, decisions, and stories behind every build.
             </p>
           </div>
-          {/* Crear publicación todavía no existe: lleva a la página 404 */}
           <Button onClick={() => router.push("/posts/new")}>
             <Plus className="size-4" aria-hidden="true" />
             Create post

@@ -2,6 +2,7 @@ import { Bike, Car, Heart, Wrench } from "lucide-react";
 import Avatar from "@/components/avatar";
 import { Card } from "@/components/Card";
 import CardMedia from "@/components/CardMedia";
+import UserProfileLink from "@/components/UserProfileLink";
 import type { BuildSummary } from "../types";
 
 interface BuildCardProps {
@@ -85,7 +86,11 @@ export default function BuildCard({ build, rank, onOpen }: BuildCardProps) {
           </div>
 
           {/* Dueño del proyecto */}
-          <div className="mt-1 flex items-center gap-2.5">
+          <UserProfileLink
+            userId={build.user.id}
+            onClick={(event) => event.stopPropagation()}
+            className="mt-1 flex items-center gap-2.5 hover:underline"
+          >
             <Avatar
               name={build.user.name}
               src={build.user.picture}
@@ -94,7 +99,7 @@ export default function BuildCard({ build, rank, onOpen }: BuildCardProps) {
             <span className="truncate text-sm text-base-content/70">
               @{build.user.username}
             </span>
-          </div>
+          </UserProfileLink>
         </div>
 
         {/* Fila inferior: total de modificaciones y likes */}

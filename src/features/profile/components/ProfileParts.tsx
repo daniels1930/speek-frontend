@@ -128,20 +128,30 @@ function timeAgo(isoDate: string) {
   return `${Math.floor(hours / 24)} d ago`;
 }
 
-export function PostTile({ post, authorName }: { post: ProfilePost; authorName: string }) {
+export function PostTile({ post, authorId, authorName }: { post: ProfilePost; authorId: string; authorName: string }) {
   const photo = post.media.find((media) => media.media_type === "photo");
   const meta = [timeAgo(post.created_at), post.group?.name ?? (post.car ? `${post.car.brand} ${post.car.model}` : null)]
     .filter(Boolean)
     .join(" · ");
   return (
-    <Link href={`/posts/${post.id}`} className="flex flex-col overflow-hidden rounded-box border border-white/8 bg-base-200 hover:border-white/20">
-      <span className="flex flex-col gap-1 p-4">
-        <span className="text-sm font-semibold">{authorName}</span>
+    <article className="relative flex flex-col overflow-hidden rounded-box border border-white/8 bg-base-200 hover:border-white/20">
+      <Link
+        href={`/posts/${post.id}`}
+        aria-label="View post"
+        className="absolute inset-0 z-0"
+      />
+      <span className="pointer-events-none relative z-10 flex flex-col gap-1 p-4">
+        <Link
+          href={`/users/${encodeURIComponent(authorId)}`}
+          className="pointer-events-auto relative z-10 w-fit text-sm font-semibold hover:underline"
+        >
+          {authorName}
+        </Link>
         <span className="text-xs text-base-content/60">{meta}</span>
       </span>
-      {post.description && <p className="line-clamp-3 px-4 pb-4 text-sm text-base-content/85">{post.description}</p>}
-      {photo && <SafePhoto src={photo.media_url} alt="" className="mt-auto aspect-[4/3] w-full" />}
-    </Link>
+      {post.description && <p className="pointer-events-none relative z-10 line-clamp-3 px-4 pb-4 text-sm text-base-content/85">{post.description}</p>}
+      {photo && <SafePhoto src={photo.media_url} alt="" className="pointer-events-none relative z-10 mt-auto aspect-[4/3] w-full" />}
+    </article>
   );
 }
 

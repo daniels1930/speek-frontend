@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Bookmark, Car, Package, Settings, Shield, User } from "lucide-react";
 import { UserMenu, type UserMenuItem } from "@/components";
 import {
+  selectHasHydrated,
   selectIsAuthenticated,
   selectLogout,
   selectRole,
@@ -30,6 +32,7 @@ const ADMIN_MENU_ITEM: UserMenuItem = {
 
 // Connects UserMenu to the session store: renders user info, role-based items and logout
 export default function SessionMenu() {
+  const hasHydrated = useSessionStore(selectHasHydrated);
   const user = useSessionStore(selectUser);
   const role = useSessionStore(selectRole);
   const isAuthenticated = useSessionStore(selectIsAuthenticated);
@@ -69,7 +72,17 @@ export default function SessionMenu() {
     window.location.replace("/login");
   }
 
-  if (!user) return null;
+  if (!hasHydrated) return null;
+  if (!isAuthenticated || !user) {
+    return (
+      <Link
+        href="/login"
+        className="btn btn-sm min-h-10 rounded-field border-base-content bg-base-content px-5 font-semibold text-base-100 hover:bg-base-content/85"
+      >
+        Log in
+      </Link>
+    );
+  }
 
   const menuItems = isAdminRole(role) ? [...BASE_MENU_ITEMS, ADMIN_MENU_ITEM] : BASE_MENU_ITEMS;
 

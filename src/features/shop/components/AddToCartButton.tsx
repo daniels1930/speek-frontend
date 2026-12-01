@@ -1,12 +1,18 @@
 "use client";
 
 import { useState, type MouseEvent } from "react";
+import { useRouter } from "next/navigation";
 import { Check, ShoppingCart } from "lucide-react";
 import {
   selectAddToCart,
   selectCartPendingIds,
   useCartStore,
 } from "@/features/cart";
+import {
+  selectHasHydrated as selectSessionHasHydrated,
+  selectIsAuthenticated,
+  useSessionStore,
+} from "@/shared/store/session.store";
 import type { Product } from "../types";
 
 interface AddToCartButtonProps {
@@ -32,6 +38,9 @@ export default function AddToCartButton({
   variant = "card",
   className = "",
 }: AddToCartButtonProps) {
+  const router = useRouter();
+  const sessionHasHydrated = useSessionStore(selectSessionHasHydrated);
+  const isAuthenticated = useSessionStore(selectIsAuthenticated);
   const addItem = useCartStore(selectAddToCart);
   const pendingIds = useCartStore(selectCartPendingIds);
   const [justAdded, setJustAdded] = useState(false);
@@ -41,6 +50,11 @@ export default function AddToCartButton({
   async function handleAddToCart(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault();
     event.stopPropagation();
+    if (!sessionHasHydrated) return;
+    if (!isAuthenticated) {
+      router.push("/login");
+      return;
+    }
     if (isPending) return;
 
     const ok = await addItem(
@@ -67,7 +81,7 @@ export default function AddToCartButton({
     return (
       <button
         type="button"
-        disabled={isPending}
+        disabled={!sessionHasHydrated || isPending}
         onClick={handleAddToCart}
         className={`btn h-13 w-full gap-2 rounded-field border-0 bg-primary px-6 font-display text-sm font-bold tracking-wider text-primary-content uppercase shadow-none hover:bg-primary/85 active:scale-[0.98] disabled:opacity-60 ${className}`}
       >
@@ -91,7 +105,7 @@ export default function AddToCartButton({
   return (
     <button
       type="button"
-      disabled={isPending}
+      disabled={!sessionHasHydrated || isPending}
       onClick={handleAddToCart}
       className={`btn h-8 min-h-8 gap-1.5 rounded-field border-0 px-3 text-xs font-semibold shadow-none transition-colors active:scale-[0.98] disabled:opacity-60 ${
         justAdded

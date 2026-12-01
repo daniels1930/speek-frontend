@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, LogOut, UsersRound } from "lucide-react";
-import { Avatar, Button, Card, ConfirmModal, EmptyState, ErrorState, LoadingState } from "@/components";
+import { Avatar, Button, Card, ConfirmModal, EmptyState, ErrorState, LoadingState, UserProfileLink } from "@/components";
 import { selectUser, useSessionStore } from "@/shared/store/session.store";
 import { useToastStore } from "@/shared/store/toast.store";
 import { groupService } from "../services/group.service";
@@ -28,10 +28,13 @@ function GroupPostCard({ post }: { post: GroupPost }) {
       <div className="flex items-center gap-3 p-5">
         <Avatar name={post.user.name} src={post.user.picture} />
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold">
+          <UserProfileLink
+            userId={post.user.id}
+            className="truncate text-sm font-semibold hover:underline"
+          >
             {post.user.name}{" "}
             <span className="font-medium text-base-content/65">@{post.user.username}</span>
-          </p>
+          </UserProfileLink>
           <time
             dateTime={post.created_at}
             className="text-xs text-base-content/60"
@@ -231,9 +234,12 @@ export default function GroupDetailView({ groupId }: { groupId: string }) {
                 <Avatar name={group.creator.name} src={group.creator.picture} size="sm" />
                 <p className="text-sm text-base-content/70">
                   Created by{" "}
-                  <span className="font-semibold text-base-content">
+                  <UserProfileLink
+                    userId={group.creator.id}
+                    className="font-semibold text-base-content hover:underline"
+                  >
                     {group.creator.name}
-                  </span>
+                  </UserProfileLink>
                 </p>
               </div>
             )}
@@ -305,12 +311,15 @@ export default function GroupDetailView({ groupId }: { groupId: string }) {
               {members.map((member) => (
                 <div key={member.id} className="flex items-center gap-3 p-4">
                   <Avatar name={member.user.name} src={member.user.picture} size="sm" />
-                  <div className="min-w-0">
+                  <UserProfileLink
+                    userId={member.user.id}
+                    className="min-w-0 hover:underline"
+                  >
                     <p className="truncate text-sm font-semibold">{member.user.name}</p>
                     <p className="truncate text-xs text-base-content/65">
                       @{member.user.username}
                     </p>
-                  </div>
+                  </UserProfileLink>
                   {member.user_id === group.creator_id && (
                     <span className="badge badge-outline ml-auto">Creator</span>
                   )}
