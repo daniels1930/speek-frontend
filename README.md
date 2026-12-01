@@ -231,4 +231,4 @@ Pruebas E2E (`e2e/shop.spec.ts`), con el backend corriendo en local y el seed ca
 Modelos 3D del banner del build:
 
 - [Chevrolet Corvette C8 Z06](https://sketchfab.com/3d-models/chevrolet-corvette-c8-z06-performance-package-2e8fa3f002974a689cacefbf341de651), de RPMRender (Sketchfab Standard).
-- [Kawasaki Ninja H2R](https://sketchfab.com/3d-models/none-2c2e5e2b36164fa69ba40b9d3be6ef4c), de SYLVU! (CC BY 4.0).
+- [Kawasaki Ninja H2R](https://sketchfab.com/3d-models/none-2c2e5e2b36164fa69ba40b9d3be6ef4c), de SYLVU! (CC BY 4.0)
