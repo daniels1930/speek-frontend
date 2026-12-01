@@ -39,7 +39,7 @@ cp .env.example .env.local
 
 | Variable | Para qué sirve |
 |---|---|
-| `NEXT_PUBLIC_API_URL` | Dirección del backend. En local: `http://localhost:3000`. Contra producción: `https://backend-speek-262-production.up.railway.app` |
+| `NEXT_PUBLIC_API_URL` | Dirección del backend. En local: `http://localhost:3000`. Contra producción: `https://backend-speek-262-production-48e6f1bb.up.railway.app` |
 
 Arranca el frontend:
 
@@ -71,8 +71,8 @@ npx playwright install chromium
 | Qué | Enlace |
 |---|---|
 | Frontend (Vercel) | https://frontend-speek-262.vercel.app |
-| Backend (Railway) | https://backend-speek-262-production.up.railway.app |
-| Swagger | https://backend-speek-262-production.up.railway.app/docs |
+| Backend (Railway) | https://backend-speek-262-production-48e6f1bb.up.railway.app |
+| Swagger | https://backend-speek-262-production-48e6f1bb.up.railway.app/docs |
 | Figma | https://www.figma.com/design/osb6wRrCrfrmdcGBJdHQ6W/Speek |
 
 ## 5. Arquitectura
@@ -106,7 +106,7 @@ npx playwright install chromium
 |---|---|
 | `app` | Solo las rutas de Next.js. `(auth)` es login, registro y recuperar contraseña; `(app)` son las privadas con la barra; `(admin)` es el panel de administración; `(onboarding)` es el onboarding sin barra. |
 | `components` | Componentes reutilizables de interfaz (Button, InputText, Navbar, Alert, EmptyState, LoadingState, ErrorState, ConfirmModal…). |
-| `features` | El código de cada funcionalidad: `auth`, `feed`, `groups`, `profile`, `admin`, `garage`, `build`, `shop`, `cart`, `orders`, `notifications` y `settings`. |
+| `features` | El código de cada funcionalidad: `auth`, `home`, `feed`, `saved-posts`, `discover`, `groups`, `profile`, `admin`, `garage`, `build`, `questions`, `dream-garage`, `shop`, `cart`, `orders`, `notifications` y `settings`. |
 | `shared` | Lo que usan varias partes: `api.ts`, `session.ts`, los stores de Zustand (`session.store.ts`, `toast.store.ts`), los enlaces de la barra y los tipos. |
 | `e2e` | Las pruebas de Playwright. |
 | `styles` | Los estilos globales (`globals.css`). |
@@ -117,7 +117,30 @@ Cada integrante documenta aquí su parte cuando la termina: qué rutas hizo, qu�
 
 ### Daniels — Garaje y build
 
-Rutas: `/garage`, `/garage/new`, `/vehicles/[id]`, `/vehicles/[id]/edit`, `/vehicles/[id]/questions`, `/vehicles/[id]/build`, `/dream-garage`. También la configuración de Playwright y el despliegue.
+Rutas: `/garage`, `/garage/new`, `/vehicles/[id]`, `/vehicles/[id]/edit`, `/vehicles/[id]/questions`, `/vehicles/[id]/build`, `/dream-garage`. También la configuración de Playwright y el despliegue en Vercel.
+
+Código: `src/features/garage`, `src/features/build`, `src/features/questions` y `src/features/dream-garage`.
+
+#### Funcionalidades y cómo validarlas
+
+| Funcionalidad | Ruta | Endpoints del backend | Cómo validarla |
+|---|---|---|---|
+| Mi garaje | `/garage` | `GET /car/user/:id`, `PATCH /car/:id/principal`, `GET /saved-cars/me?context=dream_garage` | Con `juanes_z` se ven sus carros con el principal primero. "Set as main" cambia el principal. La pestaña Dream Garage muestra cuántos tiene guardados |
+| Agregar y editar vehículo | `/garage/new`, `/vehicles/[id]/edit` | `POST /car`, `PATCH /car/:id`, `DELETE /car/:id`, `POST /uploads`, `POST /car-photos`, `DELETE /car-photos/:id` | Enviar vacío muestra el error de cada campo. Con datos válidos el vehículo aparece en el garaje y en su perfil, con foto y galería |
+| Perfil del vehículo | `/vehicles/[id]` | `GET /car/:id`, `POST /saved-cars`, `DELETE /saved-cars/:id`, `POST /followers`, `DELETE /followers/:id` | Se ven las especificaciones, la galería y el banner con el modelo 3D pintado del color del vehículo. Con "Follow vehicle" se sigue y también se puede guardar en el Dream Garage |
+| Build | `/vehicles/[id]/build` | `GET /modifications/car/:id/history`, `GET /modification-catalog`, `POST /modifications`, `PATCH /modifications/:id`, `PATCH /modifications/:id/install`, `DELETE /modifications/:id`, `POST /modification-photos` | El dueño agrega una mejora planeada, la marca como instalada y la borra. Sin pieza ni nombre no se guarda |
+| Preguntas | `/vehicles/[id]/questions` | `GET /question/car/:id`, `POST /question`, `POST /answers`, `POST /answers/:id/like`, `DELETE /answers/:id/like` | Preguntar, responder, responder a una respuesta y dar like. Las respuestas del dueño llevan la etiqueta OWNER |
+| Dream Garage | `/dream-garage` | `GET /saved-cars/me?context=dream_garage`, `DELETE /saved-cars/:id` | Con `santi_dream` se ven los vehículos guardados. Al quitar uno, la tarjeta sale al instante y vuelve si el backend falla |
+
+Pruebas E2E (`e2e/signed-in/`), con el backend corriendo y el seed cargado. Usan la sesión de `santi_dream` que guarda `e2e/auth.setup.ts`:
+
+| Prueba | Qué comprueba |
+|---|---|
+| Garaje (`garage.spec.ts`) | Agregar un vehículo, los errores del formulario vacío y editarlo |
+| Build (`build.spec.ts`) | Agregar una mejora planeada, instalarla, borrarla y los errores del formulario |
+| Preguntas (`questions.spec.ts`) | El modal valida los campos, preguntar, responder, dar like y la etiqueta OWNER |
+| Dream Garage (`dream-garage.spec.ts`) | Guardar un vehículo, verlo y quitarlo, y que la tarjeta vuelva si falla el backend |
+| Básicas (`e2e/smoke.spec.ts`) | Sin sesión una ruta privada manda al login, y la página 404 |
 
 ### Paula — Inicio, cuentas, perfiles y administración
 
@@ -202,3 +225,10 @@ Pruebas E2E (`e2e/shop.spec.ts`), con el backend corriendo en local y el seed ca
 | Pedido de otro usuario (`/orders/1`) | Con `santi_dream`, visitar el pedido de `juanes_z` muestra `"Order not found"` y no filtra totales, estado ni productos |
 | Checkout con carrito vacío | Con el carrito vacío, visitar `/checkout` redirige automáticamente a `/cart` |
 | Navegación protegida de la tienda | Sin sesión (`storageState` vacío), visitar `/cart` y `/orders` redirige automáticamente a `/login` |
+
+## 7. Créditos
+
+Modelos 3D del banner del build:
+
+- [Chevrolet Corvette C8 Z06](https://sketchfab.com/3d-models/chevrolet-corvette-c8-z06-performance-package-2e8fa3f002974a689cacefbf341de651), de RPMRender (Sketchfab Standard).
+- [Kawasaki Ninja H2R](https://sketchfab.com/3d-models/none-2c2e5e2b36164fa69ba40b9d3be6ef4c), de SYLVU! (CC BY 4.0).
