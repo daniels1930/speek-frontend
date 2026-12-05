@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/readme/banner.png" alt="Speek" width="100%"/>
+  <img src="docs/readme/speek-banner.png" alt="Speek" width="100%"/>
 </p>
 
 <h1 align="center">Speek</h1>
@@ -88,5 +88,5 @@ Made by Supercoderosos as a university project.
 - [Kawasaki Ninja H2R](https://sketchfab.com/3d-models/none-2c2e5e2b36164fa69ba40b9d3be6ef4c) by SYLVU! (CC BY 4.0)
 
 <p align="center">
-  <img src="docs/readme/closing.png" alt="Speek" width="100%"/>
+  <img src="docs/readme/speek-closing.png" alt="Speek" width="100%"/>
 </p>
