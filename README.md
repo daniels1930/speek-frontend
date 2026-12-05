@@ -12,7 +12,7 @@ Este proyecto resuelve eso: un espacio donde los dueños de vehículos documenta
 
 La plataforma gira alrededor de cuatro elementos: el **vehículo**, su **build** (modificaciones), la **comunidad** que sigue esa evolución y la **tienda** donde se encuentran los repuestos.
 
-Este repositorio contiene el **frontend**, hecho con Next.js. Consume la API del [backend](https://github.com/Desarrollo-de-Entornos-Digitales/backend-speek-262).
+Este repositorio contiene el **frontend**, hecho con Next.js. Consume la API del [backend](https://github.com/daniels1930/speek-backend).
 
 ## Tecnologías
 
@@ -26,13 +26,13 @@ Este repositorio contiene el **frontend**, hecho con Next.js. Consume la API del
 ## 1. Requisitos
 
 - [Node.js](https://nodejs.org/) 20 o superior, y npm
-- El [backend](https://github.com/Desarrollo-de-Entornos-Digitales/backend-speek-262) corriendo en local, o la API de producción
+- El [backend](https://github.com/daniels1930/speek-backend) corriendo en local, o la API de producción
 
 ## 2. Instalación y ejecución
 
 ```bash
-git clone https://github.com/Desarrollo-de-Entornos-Digitales/frontend-speek-262.git
-cd frontend-speek-262
+git clone https://github.com/daniels1930/speek-frontend.git
+cd speek-frontend
 npm install
 cp .env.example .env.local
 ```
