@@ -20,10 +20,6 @@ Car and motorcycle lovers don't have one place to find vehicle info, connect wit
 
 **Speek** brings it together: owners document how their build evolves, share it with a community that actually gets it, and find the parts they need, all in one place.
 
-<p align="center">
-  <img src="docs/readme/screens.png" alt="Speek screens" width="100%"/>
-</p>
-
 ## How it works
 
 Everything revolves around four things:
